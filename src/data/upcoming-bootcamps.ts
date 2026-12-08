@@ -19,6 +19,8 @@ export type UpcomingBootcamp = {
   /** Public visé (optionnel). */
   audience?: string;
   date: string;
+  /** Mois de l'agenda annuel où la session apparaît automatiquement (ex. « Janvier »). */
+  agendaMonth?: string;
   /** Durée totale (ex. « 15 heures sur 5 jours »). */
   duration?: string;
   places: string;
@@ -39,17 +41,31 @@ export type UpcomingBootcamp = {
   variant?: "premium" | "luxe";
 };
 
+/**
+ * Informations communes aux bootcamps UltraBoost (lieu, durée, pédagogie, créneaux, places).
+ * Modifier ici pour les appliquer aux quatre sessions d'un coup.
+ */
+const ULTRABOOST_COMMON = {
+  badge: "Bootcamp Premium à Abidjan",
+  location: "IPMD – Abidjan",
+  duration: "5 jours, du lundi au vendredi, soit 15 heures de formation par participant",
+  pedagogy: "80 % de pratique et 20 % de théorie",
+  places: "Limité à 15 participants par créneau",
+  slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
+  slotsNote: "Chaque participant choisit son créneau.",
+  variant: "premium",
+} satisfies Partial<UpcomingBootcamp>;
+
 /** Sessions à venir par univers (clé = id d'univers). */
 export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   ultraboost: [
     {
+      ...ULTRABOOST_COMMON,
       id: "ia-quotidien-janv-2027",
       image: "/carousel-ia/1.png",
       title: "L'intelligence artificielle au quotidien",
-      badge: "Bootcamp Premium à Abidjan",
       description:
         "Un Bootcamp intensif, à 80 % pratique, pour apprendre à utiliser efficacement les outils digitaux et d'intelligence artificielle dans vos activités professionnelles et personnelles. Gagnez du temps, automatisez vos tâches, développez votre créativité et améliorez vos performances au quotidien.",
-      duration: "5 jours, soit 15 heures de formation par participant",
       generalObjective:
         "Acquérir les connaissances et les compétences pratiques nécessaires à l'utilisation efficace des outils digitaux et d'intelligence artificielle dans les activités professionnelles et personnelles, afin d'améliorer sa productivité, son autonomie et ses performances au quotidien.",
       objectives: [
@@ -60,7 +76,6 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
         "Automatiser les tâches répétitives et chronophages.",
         "Utiliser l'intelligence artificielle de manière responsable et sécurisée.",
       ],
-      pedagogy: "80 % de pratique et 20 % de théorie",
       modules: [
         "Écosystème digital",
         "Outils digitaux essentiels",
@@ -70,60 +85,100 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
         "Automatisation des tâches",
         "Sécurité, confidentialité et usage responsable de l'intelligence artificielle",
       ],
-      date: "18 au 22 janvier 2027",
-      places: "Limité à 15 participants",
-      location: "UltraBoost à Abidjan",
+      date: "Du lundi 18 au vendredi 22 janvier 2027",
+      agendaMonth: "Janvier",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
-      variant: "premium",
     },
     {
-      id: "vente-ligne-juin-2026",
+      ...ULTRABOOST_COMMON,
+      id: "vente-ligne-janv-2027",
       image: "/carousel-ia/2.png",
-      title: "Vente en Ligne & Automatisation",
-      badge: "Bootcamp Premium à Abidjan",
+      title: "Vente en ligne & Automatisation",
       description:
-        "Bootcamp 80 % pratique pour vendre en ligne, convertir des prospects en clients, attirer une audience qualifiée sur les réseaux sociaux et automatiser vos tâches commerciales afin d'augmenter vos revenus.",
-      date: "16 au 19 juin 2026",
-      places: "Limité à 15 participants",
-      location: "UltraBoost à Abidjan",
+        "Un Bootcamp intensif pour maîtriser les outils de vente en ligne, développer sa clientèle, convertir ses prospects en clients et automatiser ses activités commerciales grâce aux outils digitaux et à l'intelligence artificielle.",
+      generalObjective:
+        "Acquérir les compétences pratiques nécessaires pour développer, gérer et optimiser ses activités commerciales en ligne grâce aux outils digitaux, à l'intelligence artificielle et à l'automatisation.",
+      objectives: [
+        "Comprendre l'écosystème du commerce digital.",
+        "Maîtriser les outils essentiels de vente en ligne.",
+        "Développer sa visibilité et attirer des prospects qualifiés.",
+        "Convertir les prospects en clients.",
+        "Automatiser ses tâches commerciales.",
+        "Mesurer et optimiser ses performances commerciales.",
+      ],
+      modules: [
+        "Écosystème du commerce digital",
+        "Outils et plateformes de vente en ligne",
+        "Marketing digital et acquisition de clients",
+        "Intelligence artificielle appliquée à la vente",
+        "Prospection, conversion et fidélisation des clients",
+        "Automatisation des activités commerciales",
+        "Analyse et optimisation des performances commerciales",
+      ],
+      date: "Du lundi 25 au vendredi 29 janvier 2027",
+      agendaMonth: "Janvier",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
-      variant: "premium",
     },
     {
-      id: "administration-digitale-juin-2026",
+      ...ULTRABOOST_COMMON,
+      id: "administration-digitale-fevr-2027",
       image: "/carousel-ia/3.png",
-      title: "Administration Digitale, IA & Automatisation Professionnelle",
-      badge: "Bootcamp Premium à Abidjan",
+      title: "Administration digitale, IA & Automatisation professionnelle",
       description:
-        "Bootcamp 80 % pratique pour utiliser les outils digitaux modernes, l'IA et les solutions d'automatisation : améliorer la productivité, optimiser les tâches administratives et renforcer vos compétences professionnelles.",
-      date: "23 au 26 juin 2026",
-      places: "Limité à 15 participants",
-      location: "UltraBoost à Abidjan",
+        "Un Bootcamp intensif pour moderniser ses pratiques administratives, maîtriser les outils digitaux professionnels, intégrer l'intelligence artificielle et automatiser les tâches administratives afin d'améliorer son efficacité professionnelle.",
+      generalObjective:
+        "Acquérir les compétences pratiques nécessaires à la digitalisation, à l'optimisation et à l'automatisation des activités administratives et professionnelles.",
+      objectives: [
+        "Comprendre les enjeux de l'administration digitale.",
+        "Maîtriser les outils digitaux de gestion administrative.",
+        "Optimiser la gestion des documents et des informations.",
+        "Intégrer l'intelligence artificielle dans les processus administratifs.",
+        "Automatiser les tâches administratives répétitives.",
+        "Sécuriser les données et les documents professionnels.",
+      ],
+      modules: [
+        "Écosystème de l'administration digitale",
+        "Outils digitaux de gestion administrative",
+        "Gestion électronique des documents et des données",
+        "Outils de communication, de collaboration et d'organisation",
+        "Intelligence artificielle appliquée à l'administration",
+        "Automatisation des processus administratifs",
+        "Sécurité, confidentialité et gouvernance des données",
+      ],
+      date: "Du lundi 1er au vendredi 5 février 2027",
+      agendaMonth: "Février",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
-      variant: "premium",
     },
     {
-      id: "silver-masters-juin-2026",
+      ...ULTRABOOST_COMMON,
+      id: "ecosysteme-digital-ebusiness-fevr-2027",
       image: "/IPMD_Executive.png",
-      title: "Silver Masters",
-      subtitle: "Bootcamp Écosystème Digital · IA · E-Business",
-      badge: "Bootcamp Premium à Grand-Bassam",
+      title: "Écosystème digital, IA & E-Business",
       description:
-        "Bootcamp immersif qui accompagne professionnels et décideurs dans l'usage des outils digitaux modernes, de l'IA et des stratégies E-Business pour optimiser leurs activités et accélérer leur croissance.",
-      highlights: ["2 jours pratiques", "Dîner Black Tie", "Hébergement inclus"],
-      audience: "Réservé aux professionnels, dirigeants et entrepreneurs.",
-      date: "26 & 27 juin 2026",
-      places: "Limité à 30 participants",
-      location: "Comoé Lodge — Grand-Bassam",
+        "Un Bootcamp intensif destiné aux professionnels, entrepreneurs et dirigeants souhaitant maîtriser les écosystèmes du digital et de l'intelligence artificielle, identifier de nouvelles opportunités économiques et accélérer le développement de leurs activités.",
+      generalObjective:
+        "Acquérir les compétences stratégiques et pratiques nécessaires pour exploiter les technologies digitales, l'intelligence artificielle et les modèles économiques numériques afin de renforcer la compétitivité et la croissance de ses activités.",
+      objectives: [
+        "Comprendre les écosystèmes du digital et de l'intelligence artificielle.",
+        "Identifier les opportunités économiques liées au numérique.",
+        "Maîtriser les outils digitaux et d'intelligence artificielle essentiels.",
+        "Comprendre les modèles économiques du E-Business.",
+        "Élaborer une stratégie de transformation digitale.",
+        "Optimiser la performance et la compétitivité de ses activités.",
+      ],
+      modules: [
+        "Écosystème digital et technologies émergentes",
+        "Écosystème de l'intelligence artificielle",
+        "Outils digitaux et d'intelligence artificielle pour les entreprises",
+        "E-Business et modèles économiques numériques",
+        "Stratégie et transformation digitale",
+        "Automatisation et performance des entreprises",
+        "Gouvernance digitale, innovation et compétitivité",
+      ],
+      date: "Du lundi 8 au vendredi 12 février 2027",
+      agendaMonth: "Février",
+      // ⚠️ Tarif conservé provisoirement, en attente de validation.
       price: "385 000 FCFA",
-      slots: ["Créneau Matin · 7h30 – 12h30", "Créneau Après-midi · 14h – 17h"],
-      variant: "luxe",
     },
   ],
 

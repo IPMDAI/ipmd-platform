@@ -4,7 +4,6 @@
  *
  * 👉 Pour gérer l'agenda : modifier les tableaux ci-dessous.
  */
-import { getUpcomingById } from "@/data/upcoming-bootcamps";
 export type AgendaMonth = {
   month: string;
   /** Badge période, ex. « 10 au 20 ». */
@@ -25,12 +24,6 @@ export type Agenda = {
 const FREQ = "Tous les mercredis du mois (entre le 10 et le 20)";
 const TIME = "18h à 20h";
 const BADGE = "10 au 20";
-
-/** Ligne d'agenda d'un bootcamp, tirée de sa fiche (titre et dates toujours synchronisés). */
-function bootcampEvent(universeId: string, id: string): string[] {
-  const b = getUpcomingById(universeId, id);
-  return b ? [`Bootcamp — ${b.title} (du ${b.date})`] : [];
-}
 
 // SeniorsHub — en journée
 const FREQ_SH = "Tous les jeudis du mois (entre le 10 et le 20)";
@@ -81,7 +74,7 @@ export const AGENDA_BY_UNIVERSE: Record<string, Agenda> = {
     intro:
       "Chaque mois, des rendez-vous pour les professionnels : masterclass, networking et veille. Horaires indicatifs : 18h – 20h (sous réserve de confirmation).",
     months: [
-      { month: "Janvier", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — IA & productivité au travail", "Networking pro — leaders & experts", ...bootcampEvent("ultraboost", "ia-quotidien-janv-2027")] },
+      { month: "Janvier", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — IA & productivité au travail", "Networking pro — leaders & experts"] },
       { month: "Février", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — data & prise de décision", "Rencontres d'échange — métiers du digital"] },
       { month: "Mars", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — automatisation & no-code", "Afterwork pro — dîner networking"] },
       { month: "Avril", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — marketing & IA", "Veille — outils & innovations"] },

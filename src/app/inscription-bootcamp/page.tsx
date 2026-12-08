@@ -45,7 +45,7 @@ export default async function BootcampInscriptionPage({
             <div className="mt-4 rounded-2xl bg-white p-4 text-sm ring-1 ring-black/10">
               <p className="font-bold text-ipmd-black">{session.title}</p>
               <p className="mt-1 text-black/65">
-                📅 Du {session.date}
+                📅 {session.date}
                 {session.duration ? ` · ⏱️ ${session.duration}` : ""}
               </p>
               <p className="text-black/65">
@@ -56,7 +56,7 @@ export default async function BootcampInscriptionPage({
           <div className="mt-6">
             <BootcampInscriptionForm
               defaultUniverse={defaultUniverse}
-              defaultProgram={session ? `${session.title} — du ${session.date}` : ""}
+              defaultProgram={session ? `${session.title} — ${session.date.charAt(0).toLowerCase()}${session.date.slice(1)}` : ""}
             />
           </div>
         </div>

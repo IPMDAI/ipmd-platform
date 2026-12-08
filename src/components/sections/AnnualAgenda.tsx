@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAgenda } from "@/data/agenda";
+import { getUpcoming } from "@/data/upcoming-bootcamps";
 
 /** Agenda annuel d'un univers : temps forts mensuels (rien si aucun agenda). */
 export function AnnualAgenda({ universeId }: { universeId: string }) {
@@ -7,6 +8,8 @@ export function AnnualAgenda({ universeId }: { universeId: string }) {
   if (!agenda) return null;
 
   const participationHref = "/contact";
+  // Bootcamps à dates fixes : affichés automatiquement dans leur mois (titre, dates, créneaux).
+  const bootcamps = getUpcoming(universeId).filter((b) => b.agendaMonth);
 
   return (
     <div className="rounded-3xl bg-ipmd-black p-5 text-white sm:p-8">
@@ -34,6 +37,23 @@ export function AnnualAgenda({ universeId }: { universeId: string }) {
               <span className="font-bold text-white/70">Fréquence :</span> {m.frequency}
             </p>
             <p className="text-xs font-semibold text-ipmd-red">{m.time}</p>
+
+            {bootcamps
+              .filter((b) => b.agendaMonth === m.month)
+              .map((b) => (
+                <div key={b.id} className="mt-3 rounded-xl bg-amber-400/10 p-3 ring-1 ring-amber-300/30">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">🎓 Bootcamp</p>
+                  <p className="mt-0.5 text-sm font-bold text-amber-100">{b.title}</p>
+                  <p className="mt-0.5 text-xs text-white/70">📅 {b.date}</p>
+                  <p className="text-xs text-white/55">⏰ {b.slots.join(" · ")}</p>
+                  <Link
+                    href={`/inscription-bootcamp?u=${universeId}&b=${encodeURIComponent(b.id)}`}
+                    className="mt-1.5 inline-block text-xs font-bold text-amber-300 hover:underline"
+                  >
+                    Demande d&apos;inscription →
+                  </Link>
+                </div>
+              ))}
 
             <Link
               href={participationHref}
