@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/sections/PageHero";
+import { UltraBoostHero } from "@/components/ultraboost/UltraBoostHero";
 import { UniverseVideo } from "@/components/sections/UniverseVideo";
 import { Button } from "@/components/ui/Button";
 import { CtaBanner } from "@/components/sections/CtaBanner";
@@ -23,19 +23,15 @@ export default async function UltraBoostPage() {
 
   return (
     <>
-      <PageHero
-        plain
+      <UltraBoostHero
         eyebrow={`${u?.icon ?? "⚡"} ${u?.tagline ?? "Bootcamps certifiants"}`}
-        title={u?.name ?? "UltraBoost"}
         description={
           u?.description ??
           "Bootcamps intensifs et certifiants pour accélérer la montée en compétence des professionnels."
         }
       >
-        <div className="mt-2">
-          <Button href="/admission?u=ultraboost">Demander une admission</Button>
-        </div>
-      </PageHero>
+        <Button href="/admission?u=ultraboost">Demander une admission</Button>
+      </UltraBoostHero>
 
       <UniverseVideo universeId="ultraboost" />
 
