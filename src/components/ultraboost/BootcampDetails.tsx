@@ -116,7 +116,6 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
 
 /** Lien « Demande d'inscription » propre à la formation (formulaire pré-rempli). */
 export function inscriptionHref(universeId: string, b: UpcomingBootcamp): string {
-  return b.modules
-    ? `/inscription-bootcamp?u=${universeId}&b=${encodeURIComponent(b.id)}`
-    : `/inscription-bootcamp?u=${universeId}`;
+  // Toujours la formation exacte : le formulaire la fixe (programme + formation non modifiables).
+  return `/inscription-bootcamp?u=${universeId}&b=${encodeURIComponent(b.id)}`;
 }

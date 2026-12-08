@@ -9,6 +9,13 @@ import {
 } from "@/lib/email";
 import type { FormResult, UniverseId } from "@/types";
 import { universes } from "@/data/universes";
+import {
+  bootcampFormatShort,
+  getCertificate,
+  getUpcomingById,
+  hasFormationPages,
+} from "@/data/upcoming-bootcamps";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/data/inscription-consents";
 
 // Type d'univers (diplome vs certificat/bootcamp) pour n'exiger les pièces
 // que sur les demandes diplômantes.
@@ -222,6 +229,157 @@ export async function submitInscription(
     ok: true,
     message:
       "Félicitations, votre demande d'inscription a bien été reçue. Votre dossier sera analysé par notre équipe et vous recevrez une réponse dans un délai de 24 heures.",
+  };
+}
+
+/**
+ * Demande d'inscription à un Bootcamp (UltraBoost, UltraJobs, UltraExecutive, SeniorsHub).
+ * Tout est revérifié ici : univers ↔ formation ↔ session, formation ouverte
+ * (publiée), conditions et politique de confidentialité acceptées (version + date
+ * conservées). CV et pièce d'identité facultatifs à ce stade.
+ */
+export async function submitBootcampInscription(
+  _prev: FormResult | null,
+  formData: FormData
+): Promise<FormResult> {
+  const lastName = getString(formData, "lastName");
+  const firstNames = getString(formData, "firstName");
+  const email = getString(formData, "email");
+  const phone = getString(formData, "phone");
+  const universe = getString(formData, "universe");
+  const bootcampId = getString(formData, "bootcampId");
+
+  if (!lastName || !firstNames || !email || !phone) {
+    return { ok: false, message: "Merci de renseigner vos nom, prénoms, email et téléphone." };
+  }
+  if (!isValidEmail(email)) {
+    return { ok: false, message: "L'adresse email semble invalide." };
+  }
+
+  // Univers ↔ formation : la formation doit appartenir à CET univers et être publiée
+  // (les brouillons et formations retirées sont refusés).
+  if (!hasFormationPages(universe)) {
+    return { ok: false, message: "Programme inconnu. Merci de recharger la page." };
+  }
+  const bootcamp = bootcampId ? getUpcomingById(universe, bootcampId) : undefined;
+  if (!bootcamp) {
+    return {
+      ok: false,
+      message: bootcampId
+        ? "Cette formation n'est pas ouverte aux inscriptions. Merci de choisir une formation proposée."
+        : "Merci de choisir la formation souhaitée.",
+    };
+  }
+
+  // Session : obligatoirement l'une des sessions proposées pour cette formation.
+  let session = getString(formData, "session");
+  if (bootcamp.slots.length === 1) session = bootcamp.slots[0];
+  if (bootcamp.slots.length > 0 && !bootcamp.slots.includes(session)) {
+    return { ok: false, message: "Merci de choisir l'une des sessions proposées pour cette formation." };
+  }
+
+  if (getString(formData, "acceptTerms") !== "on") {
+    return { ok: false, message: "Merci d'accepter les conditions générales d'inscription et de formation." };
+  }
+  if (getString(formData, "acceptPrivacy") !== "on") {
+    return { ok: false, message: "Merci de prendre connaissance de la politique de confidentialité." };
+  }
+  const marketing = getString(formData, "marketingOptIn") === "on";
+
+  const universeName = universes.find((u) => u.id === universe)?.name ?? universe;
+  const certificate = getCertificate(universe, bootcamp) ?? null;
+  const format = bootcampFormatShort(universe, bootcamp);
+  const volume = bootcamp.volume ?? bootcamp.duration ?? null;
+  const programInterest = [bootcamp.title, format, bootcamp.date, session].filter(Boolean).join(" — ");
+
+  if (!isSupabaseConfigured) {
+    return { ok: true, message: "Demande enregistrée (mode démo). Configurez Supabase pour l'envoi réel." };
+  }
+  const supabase = await createClient();
+  if (!supabase) {
+    return { ok: false, message: "Service indisponible. Réessayez plus tard." };
+  }
+
+  const { data: pending } = await supabase.rpc("has_pending_inscription", {
+    p_email: email,
+    p_phone: phone,
+  });
+  if (pending === true) {
+    return {
+      ok: false,
+      code: "duplicate",
+      message:
+        "Votre demande d'inscription a déjà été enregistrée. Elle est actuellement en cours d'étude. Vous recevrez une réponse dans un délai de 24 heures.",
+    };
+  }
+
+  const now = new Date().toISOString();
+  const insertData: Record<string, unknown> = {
+    full_name: `${lastName} ${firstNames}`.trim(),
+    last_name: lastName,
+    first_names: firstNames,
+    email,
+    phone,
+    whatsapp: getString(formData, "whatsapp") || null,
+    universe,
+    program_interest: programInterest,
+    message: getString(formData, "message") || null,
+    bootcamp_id: bootcamp.id,
+    bootcamp_session: session || null,
+    terms_version: TERMS_VERSION,
+    terms_accepted_at: now,
+    privacy_version: PRIVACY_VERSION,
+    privacy_accepted_at: now,
+    marketing_opt_in: marketing,
+  };
+  const docId = getString(formData, "docIdPath");
+  if (docId) insertData.doc_id = docId;
+  const docCv = getString(formData, "docCvPath");
+  if (docCv) insertData.doc_cv = docCv;
+  const mode = getString(formData, "mode");
+  if (mode) insertData.mode = mode;
+
+  const { error } = await supabase.from("inscription_requests").insert(insertData);
+  if (error) {
+    return { ok: false, message: "Une erreur est survenue. Merci de réessayer." };
+  }
+
+  // Service des admissions : toutes les informations de la demande (best-effort).
+  await sendNotification(
+    `Nouvelle inscription Bootcamp ${universeName} — ${insertData.full_name}`,
+    emailLayout(
+      "Nouvelle demande d'inscription — Bootcamp",
+      buildRows([
+        ["Nom", lastName],
+        ["Prénoms", firstNames],
+        ["Email", email],
+        ["Téléphone", phone],
+        ["WhatsApp", (insertData.whatsapp as string | null) ?? null],
+        ["Programme", universeName],
+        ["Formation", bootcamp.title],
+        ["Catégorie", format ?? null],
+        ["Certification", certificate],
+        ["Dates", bootcamp.date],
+        ["Volume horaire", volume],
+        ["Lieu", bootcamp.location],
+        ["Frais de participation", bootcamp.price],
+        ["Session choisie", session || null],
+        ["Mode souhaité", mode || null],
+        ["CV joint", docCv ? "Oui" : "Non"],
+        ["Pièce d'identité jointe", docId ? "Oui" : "Non"],
+        ["Conditions acceptées", `${TERMS_VERSION} — ${now}`],
+        ["Confidentialité acceptée", `${PRIVACY_VERSION} — ${now}`],
+        ["Informations sur les prochaines formations", marketing ? "Oui" : "Non"],
+        ["Message", (insertData.message as string | null) ?? null],
+      ])
+    ),
+    email
+  );
+
+  return {
+    ok: true,
+    message:
+      "Votre demande d'inscription a bien été reçue. Notre service des admissions l'étudie et vous recontacte sous 24 heures.",
   };
 }
 

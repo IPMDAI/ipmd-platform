@@ -505,6 +505,11 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   }
 }
 
+/** Libellé court de la catégorie d'une session (ex. « 2 à 15 h »). */
+export function bootcampFormatShort(universeId: string, b: UpcomingBootcamp): string | undefined {
+  return UPCOMING_GROUPS[universeId]?.formats.find((f) => f.id === b.format)?.short;
+}
+
 /** Certification d'une session : la sienne si précisée, sinon celle de son format. */
 export function getCertificate(universeId: string, b: UpcomingBootcamp): string | undefined {
   if (b.certificate) return b.certificate;
