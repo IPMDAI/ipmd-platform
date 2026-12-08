@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { WaIcon } from "@/components/layout/WhatsAppFloat";
 
-type Variant = "pill" | "outline" | "solid";
+type Variant = "pill" | "chip" | "outline" | "solid";
 
 interface ShareButtonProps {
   /** Chemin public de la page (ex. /ultraboost/formations/…) : l'URL complète est calculée. */
@@ -19,6 +19,8 @@ interface ShareButtonProps {
 const BTN: Record<Variant, string> = {
   // Petite pastille posée sur l'image d'une carte.
   pill: "rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-ipmd-red shadow-sm ring-1 ring-ipmd-red/20 hover:bg-white sm:text-[11px]",
+  // Petit bouton discret à côté de l'intitulé d'une carte.
+  chip: "rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:border-ipmd-red hover:text-ipmd-red",
   outline: "rounded-full border border-neutral-300 bg-white px-5 py-3 text-sm font-semibold text-neutral-800 hover:border-ipmd-red hover:text-ipmd-red",
   solid: "rounded-full border border-ipmd-red bg-white px-5 py-3 text-sm font-semibold text-ipmd-red hover:bg-ipmd-red/5",
 };

@@ -184,55 +184,53 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         key={b.id}
         className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
       >
-        <div className="relative">
-        {/* Image cliquable → page de la formation */}
-        <Link
-          href={bootcampPath(universeId, b)}
-          aria-label={`Voir la page de la formation ${b.title}`}
-          className="relative flex h-12 items-end bg-amber-50 px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1"
-        >
-          {b.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={b.image} alt={b.title} className="absolute inset-0 h-full w-full object-cover" />
-          )}
-          <div className="relative flex flex-wrap gap-1.5 pr-16 sm:pr-20">
-            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-bold uppercase leading-tight tracking-wide text-ipmd-black shadow-sm sm:text-[10px]">
-              {b.badge}
-            </span>
-            <span className="hidden rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ipmd-red shadow-sm sm:inline">
-              80 % de pratique
-            </span>
-          </div>
-        </Link>
-        <ShareButton
-          path={bootcampPath(universeId, b)}
-          title={b.title}
-          text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
-          variant="pill"
-          className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2"
-        />
-        </div>
         <div className="h-[3px] bg-amber-400" aria-hidden="true" />
 
-        <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-4 sm:pb-3.5 sm:pt-3 lg:[@media(max-height:800px)]:pb-2.5 lg:[@media(max-height:800px)]:pt-2">
-          <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">
-            <Link href={bootcampPath(universeId, b)} className="hover:underline">
-              {b.title}
+        <div className="flex flex-1 flex-col p-2.5 sm:p-3.5 lg:[@media(max-height:800px)]:p-2.5">
+          {/* Photo entière (format 3:2, sans rien dessus) + intitulé, certificat, description, partage */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:gap-3.5">
+            <Link
+              href={bootcampPath(universeId, b)}
+              aria-label={`Voir la page de la formation ${b.title}`}
+              className="block shrink-0 overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-200 sm:w-[40%] lg:[@media(max-height:800px)]:w-[32%]"
+            >
+              {b.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={b.image}
+                  alt={b.title}
+                  className="aspect-[3/2] w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                />
+              )}
             </Link>
-          </h3>
-          {getCertificate(universeId, b) && (
-            <p className="mt-0.5 text-[11px] font-bold leading-snug text-amber-700 sm:text-[12px]">
-              🎓 {getCertificate(universeId, b)}
-            </p>
-          )}
-          {/* Texte complet dans « Consulter le programme ». Sur ordinateur peu haut : 1 ligne (≤ 920 px)
-              puis masqué (≤ 800 px) pour garder les quatre cartes visibles ensemble. */}
-          <p
-            className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-neutral-700 max-sm:hidden lg:[@media(max-height:920px)]:hidden"
-            title={b.description}
-          >
-            {b.description}
-          </p>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">
+                <Link href={bootcampPath(universeId, b)} className="hover:underline">
+                  {b.title}
+                </Link>
+              </h3>
+              {getCertificate(universeId, b) && (
+                <p className="mt-0.5 text-[11px] font-semibold leading-snug text-neutral-600 sm:text-[12px]">
+                  🎓 {getCertificate(universeId, b)}
+                </p>
+              )}
+              {/* Texte complet sur la page de la formation et dans « Consulter le programme ». */}
+              <p
+                className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-neutral-600 max-sm:hidden lg:[@media(max-height:920px)]:hidden"
+                title={b.description}
+              >
+                {b.description}
+              </p>
+              <div className="mt-1.5 sm:mt-auto sm:pt-1.5">
+                <ShareButton
+                  path={bootcampPath(universeId, b)}
+                  title={b.title}
+                  text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
+                  variant="chip"
+                />
+              </div>
+            </div>
+          </div>
 
           {/* Infos + prix + boutons calés en bas : les cartes d'une rangée restent alignées */}
           <div className="mt-auto pt-2 sm:pt-2.5">
