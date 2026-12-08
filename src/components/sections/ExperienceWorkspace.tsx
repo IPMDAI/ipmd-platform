@@ -10,7 +10,7 @@ import { AnnualAgenda } from "@/components/sections/AnnualAgenda";
 import { HubSkills } from "@/components/sections/HubSkills";
 import { Webinaires } from "@/components/sections/Webinaires";
 import { FeedBoard } from "@/components/sections/FeedBoard";
-import { getUpcoming, getUpcomingGroups } from "@/data/upcoming-bootcamps";
+import { getUpcoming, getUpcomingGroups, hasFormationPages } from "@/data/upcoming-bootcamps";
 import { getAgenda } from "@/data/agenda";
 import { getHubSkills } from "@/data/hubskills";
 import { getWebinaires } from "@/data/webinaires";
@@ -122,9 +122,11 @@ export function ExperienceWorkspace({
     return () => document.body.classList.remove("has-workspace-bar");
   }, [hasPanels]);
 
-  // UltraBoost (mobile) : WhatsApp et l'assistante passent dans la barre du bas,
+  // Univers au design moderne (UltraBoost, UltraJobs, UltraExecutive, SeniorsHub) :
+  // sur mobile, WhatsApp et l'assistante passent dans la barre du bas,
   // leurs boutons flottants sont masqués pour ne plus recouvrir les cartes.
-  const contactInBar = !!upcomingGroups;
+  const modern = hasFormationPages(universeId);
+  const contactInBar = modern;
   useEffect(() => {
     if (!contactInBar) return;
     document.body.classList.add("contact-in-bar");
@@ -134,8 +136,8 @@ export function ExperienceWorkspace({
   if (!hasPanels) return null;
   const current = panels.find((p) => p.id === active) ?? panels[0];
 
-  // Univers à formats (UltraBoost) : rubrique élargie, marges latérales réduites.
-  const wide = !!upcomingGroups;
+  // Design moderne : rubrique élargie, marges latérales réduites, icônes au trait.
+  const wide = modern;
   const frame = (children: ReactNode) =>
     wide ? <div className="mx-auto w-full px-4 sm:px-6 lg:w-[95%] lg:px-0">{children}</div> : children;
 

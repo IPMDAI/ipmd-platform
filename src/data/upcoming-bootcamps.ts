@@ -246,6 +246,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   ultrajobs: [
     {
       id: "uj-community-juil-2026",
+      slug: "community-management-creation-de-contenu-ia",
       image: "/carousel-ia/1.png",
       title: "Community Management & Création de contenu IA",
       badge: "Session UltraJobs à Abidjan",
@@ -261,6 +262,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "uj-design-juil-2026",
+      slug: "design-graphique-canva-ia",
       image: "/carousel-ia/2.png",
       title: "Design graphique & Canva IA",
       badge: "Session UltraJobs à Abidjan",
@@ -276,6 +278,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "uj-web-juil-2026",
+      slug: "developpement-web-express-avec-l-ia",
       image: "/carousel-ia/3.png",
       title: "Développement web express avec l'IA",
       badge: "Session UltraJobs à Abidjan",
@@ -291,6 +294,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "uj-marketing-juil-2026",
+      slug: "marketing-digital-publicite-en-ligne",
       image: "/IPMD_Campus%20Marketing.png",
       title: "Marketing digital & Publicité en ligne",
       badge: "Session UltraJobs à Abidjan",
@@ -310,6 +314,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   seniorshub: [
     {
       id: "sh-ia-quotidien-juil-2026",
+      slug: "maitriser-l-ia-les-outils-numeriques-au-quotidien",
       image: "/galerie-seniorshub/SeniorsHub.jpg",
       title: "Maîtriser l'IA & les outils numériques au quotidien",
       badge: "Session SeniorsHub à Abidjan",
@@ -325,6 +330,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "sh-whatsapp-juil-2026",
+      slug: "whatsapp-business-communication-digitale",
       image: "/galerie-seniorshub/SeniorsHub0.jpg",
       title: "WhatsApp Business & communication digitale",
       badge: "Session SeniorsHub à Abidjan",
@@ -340,6 +346,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "sh-bureautique-juil-2026",
+      slug: "bureautique-securite-numerique-demarches-en-ligne",
       image: "/galerie-seniorshub/SeniorsHub1.jpg",
       title: "Bureautique, sécurité numérique & démarches en ligne",
       badge: "Session SeniorsHub à Abidjan",
@@ -355,6 +362,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "sh-reseaux-juil-2026",
+      slug: "reseaux-sociaux-rester-connecte-avec-ses-proches",
       image: "/galerie-seniorshub/SeniorsHub2.png",
       title: "Réseaux sociaux & rester connecté avec ses proches",
       badge: "Session SeniorsHub à Abidjan",
@@ -374,6 +382,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   ultraexecutive: [
     {
       id: "ux-ia-strategie-aout-2026",
+      slug: "ia-strategie-pour-dirigeants",
       image: "/IPMD_Executive.png",
       title: "IA & Stratégie pour Dirigeants",
       subtitle: "Bootcamp Executive · Décision · Gouvernance IA",
@@ -391,6 +400,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "ux-transformation-aout-2026",
+      slug: "transformation-digitale-gouvernance-ia",
       image: "/UltraExecutive.png",
       title: "Transformation Digitale & Gouvernance IA",
       subtitle: "Bootcamp Executive · Pilotage du changement",
@@ -408,6 +418,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "ux-masterclass-bassam-aout-2026",
+      slug: "executive-masterclass-ia-croissance",
       image: "/UltraBoost.png",
       title: "Executive Masterclass — IA & Croissance",
       subtitle: "Bootcamp Executive · Immersion résidentielle",
@@ -425,6 +436,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
     {
       id: "ux-gouvernance-numerique-aout-2026",
+      slug: "gouvernance-numerique-pour-dirigeants",
       image: "/carousel-ia/3.png",
       title: "Gouvernance Numérique pour Dirigeants",
       subtitle: "Bootcamp Executive · Données, sécurité & conformité",
@@ -485,8 +497,16 @@ export function getUpcoming(universeId: string): UpcomingBootcamp[] {
 /* Pages individuelles des formations (URL publique permanente)        */
 /* ------------------------------------------------------------------ */
 
-/** Univers dont chaque formation publiée a sa propre page. */
-export const UNIVERSES_WITH_PAGES = ["ultraboost"] as const;
+/**
+ * Univers au design « UltraBoost » (cartes claires, photo, icônes au trait, Partager)
+ * dont chaque formation publiée a sa propre page : /<univers>/formations/<slug>.
+ */
+export const UNIVERSES_WITH_PAGES = ["ultraboost", "ultrajobs", "ultraexecutive", "seniorshub"] as const;
+
+/** L'univers a-t-il le design moderne et des pages de formation ? */
+export function hasFormationPages(universeId: string): boolean {
+  return (UNIVERSES_WITH_PAGES as readonly string[]).includes(universeId);
+}
 
 /** « Écosystème digital, IA & E-Business » → « ecosysteme-digital-ia-e-business ». */
 export function slugify(v: string): string {

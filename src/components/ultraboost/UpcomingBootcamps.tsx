@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, hasFormationPages, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { getUniverse } from "@/data/universes";
 import { THEMES } from "./bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
 import { ShareButton } from "./ShareButton";
@@ -60,7 +61,10 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         .filter((g) => g.items.length > 0)
     : [];
 
-  const isLight = universeId === "ultraboost";
+  // Design clair (cartes photo, icônes au trait, Partager) : UltraBoost, UltraJobs, UltraExecutive, SeniorsHub.
+  const isLight = hasFormationPages(universeId);
+  const universeName = getUniverse(universeId)?.name ?? "IPMD";
+  const shareText = (b: UpcomingBootcamp) => `${b.title} — ${universeName} (IPMD)`;
   const t = isLight ? THEMES.light : THEMES.dark;
 
   // Les sessions au programme détaillé (modules validés) transmettent leur id (b)
@@ -234,10 +238,12 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
             <div className="rounded-lg bg-neutral-50 px-2 py-1.5 text-[11.5px] font-semibold leading-snug text-neutral-900 ring-1 ring-neutral-200/80 sm:px-3 sm:text-[13px] @[540px]:grid @[540px]:grid-cols-[1.3fr_1fr] @[540px]:gap-x-4 lg:[@media(max-height:800px)]:py-1 lg:[@media(max-height:800px)]:leading-[1.3]">
               <ul className="space-y-0.5 lg:[@media(max-height:800px)]:space-y-0">
                 <li className={row}>{ico("calendar")}<span>{b.date}</span></li>
-                <li className={row}>
-                  {ico("timer")}
-                  <span><span className={muted}>Volume horaire :</span> {b.volume ?? b.duration}</span>
-                </li>
+                {(b.volume ?? b.duration) && (
+                  <li className={row}>
+                    {ico("timer")}
+                    <span><span className={muted}>Volume horaire :</span> {b.volume ?? b.duration}</span>
+                  </li>
+                )}
                 <li className={row}>
                   {ico("pin")}
                   <span><span className={muted}>Lieu :</span> {b.location}</span>
@@ -282,7 +288,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               <ShareButton
                 path={bootcampPath(universeId, b)}
                 title={b.title}
-                text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
+                text={shareText(b)}
                 variant="row"
                 className="lg:shrink-0 lg:[@media(max-height:800px)]:py-1"
                 labelClassName="lg:@max-[480px]:hidden"
@@ -407,7 +413,14 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">{list.map(renderCard)}</div>
+        isLight ? (
+          // Univers sans formats : même carte que UltraBoost, deux par rangée sur grand écran.
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 lg:[@media(max-height:800px)]:gap-3">
+            {list.map(renderCompactCard)}
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-2">{list.map(renderCard)}</div>
+        )
       )}
 
       {/* Modal Programme */}
@@ -456,7 +469,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               </div>
               <BootcampProgramme b={selected} universeId={universeId} t={t} />
 
-              {groups && (
+              {isLight && (
                 <Link
                   href={bootcampPath(universeId, selected)}
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ipmd-red hover:underline"
@@ -472,11 +485,11 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 >
                   Demande d&apos;inscription
                 </Link>
-                {groups && (
+                {isLight && (
                   <ShareButton
                     path={bootcampPath(universeId, selected)}
                     title={selected.title}
-                    text={`${selected.title} — Bootcamp UltraBoost (IPMD)`}
+                    text={shareText(selected)}
                     variant="solid"
                   />
                 )}

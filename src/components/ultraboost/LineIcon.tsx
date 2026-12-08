@@ -121,6 +121,26 @@ const PATHS = {
       <path d="M12 18h.01" />
     </>
   ),
+  newspaper: (
+    <>
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+      <path d="M18 14h-8M15 18h-5M10 6h8v4h-8z" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </>
+  ),
+  network: (
+    <>
+      <circle cx="12" cy="5" r="3" />
+      <circle cx="5" cy="19" r="3" />
+      <circle cx="19" cy="19" r="3" />
+      <path d="M10.5 7.6 6.5 16.4M13.5 7.6l4 8.8M8 19h8" />
+    </>
+  ),
   book: <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />,
 } as const;
 
@@ -148,5 +168,8 @@ export const PANEL_ICONS: Record<string, IconName> = {
   prochains: "calendar",
   agenda: "agenda",
   webinaires: "video",
-  hubskills: "briefcase",
+  hubskills: "network",
+  news: "newspaper",
+  jobs: "briefcase",
+  opportunities: "globe",
 };
