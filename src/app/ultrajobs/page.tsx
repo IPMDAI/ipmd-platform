@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/sections/PageHero";
+import { UltraBoostHero } from "@/components/ultraboost/UltraBoostHero";
 import { UniverseVideo } from "@/components/sections/UniverseVideo";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
@@ -26,18 +26,17 @@ export default async function UltraJobsPage() {
 
   return (
     <>
-      <PageHero
+      <UltraBoostHero
+        universeId="ultrajobs"
+        name={u?.name ?? "UltraJobs"}
         eyebrow={`${u?.icon ?? "🚀"} ${u?.tagline ?? "Bootcamps jeunes à l'ère de l'IA"}`}
-        title={u?.name ?? "UltraJobs"}
         description={
           u?.description ??
           "Des bootcamps certifiants, courts et 100% pratiques pour devenir employable et opérationnel dans les métiers du digital et de l'IA."
         }
       >
-        <div className="mt-2">
-          <Button href="/admission?u=ultrajobs">Demander une admission</Button>
-        </div>
-      </PageHero>
+        <Button href="/admission?u=ultrajobs">Demander une admission</Button>
+      </UltraBoostHero>
 
       <UniverseVideo universeId="ultrajobs" />
 

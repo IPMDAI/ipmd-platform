@@ -14,6 +14,7 @@ import { THEMES } from "@/components/ultraboost/bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref } from "@/components/ultraboost/BootcampDetails";
 import { ShareButton } from "@/components/ultraboost/ShareButton";
 import { LineIcon } from "@/components/ultraboost/LineIcon";
+import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
 import { getUniverse } from "@/data/universes";
 
 /**
@@ -78,6 +79,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
   const certificate = getCertificate(U, b);
   const path = bootcampPath(U, b);
   const name = nameOf(U);
+  const brand = getUniverseBrand(U);
   const groups = getUpcomingGroups(U);
   const shareText = `${b.title} — ${name} (IPMD)`;
 
@@ -102,11 +104,11 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
       <div className="border-b border-neutral-200">
         <Container className="flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4">
           <Link href={`/${U}`} className="flex items-center gap-3">
-            {U === "ultraboost" ? (
+            {brand ? (
               <>
                 <Image
-                  src="/images/ultraboost/logo-ultraboost.svg"
-                  alt="Logo UltraBoost"
+                  src={brand.logo}
+                  alt={`Logo ${name}`}
                   width={44}
                   height={44}
                   unoptimized
@@ -114,9 +116,11 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
                   className="h-10 w-10 shrink-0 shadow-sm sm:h-11 sm:w-11"
                 />
                 <span className="leading-none">
-                  <span className="block text-xl font-extrabold tracking-tight text-[#000066] sm:text-2xl">UltraBoost</span>
+                  <span className="block text-xl font-extrabold tracking-tight sm:text-2xl" style={{ color: brand.nameColor }}>
+                    {name}
+                  </span>
                   <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                    Executive Bootcamps <span className="text-ipmd-red">·</span> IPMD
+                    {brand.tagline} <span className="text-ipmd-red">·</span> IPMD
                   </span>
                 </span>
               </>

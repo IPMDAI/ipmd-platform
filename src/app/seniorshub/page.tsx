@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/sections/PageHero";
+import { UltraBoostHero } from "@/components/ultraboost/UltraBoostHero";
 import { UniverseVideo } from "@/components/sections/UniverseVideo";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
@@ -26,18 +26,17 @@ export default async function SeniorsHubPage() {
 
   return (
     <>
-      <PageHero
+      <UltraBoostHero
+        universeId="seniorshub"
+        name={u?.name ?? "SeniorsHub"}
         eyebrow={`${u?.icon ?? "🌟"} ${u?.tagline ?? "Bootcamps certifiants — seniors & experts"}`}
-        title={u?.name ?? "SeniorsHub"}
         description={
           u?.description ??
           "Pour les seniors, retraités et professionnels expérimentés qui souhaitent apprendre le digital, l'IA et l'e-business, afin de valoriser et transmettre leur expertise."
         }
       >
-        <div className="mt-2">
-          <Button href="/admission?u=seniorshub">Demander une admission</Button>
-        </div>
-      </PageHero>
+        <Button href="/admission?u=seniorshub">Demander une admission</Button>
+      </UltraBoostHero>
 
       <UniverseVideo universeId="seniorshub" />
 

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getCertificate, getUpcomingBySlug, getUpcomingGroups } from "@/data/upcoming-bootcamps";
@@ -25,11 +26,11 @@ export async function renderFormationOg(U: string, { params }: { params: Promise
   const b = getUpcomingBySlug(U, slug)?.bootcamp;
   const format = b ? getUpcomingGroups(U)?.formats.find((f) => f.id === b.format) : undefined;
   const certificate = b ? getCertificate(U, b) : undefined;
-  const isUB = U === "ultraboost";
+  const brand = getUniverseBrand(U);
   const name = getUniverse(U)?.name ?? "IPMD";
-  const tagline = isUB ? "EXECUTIVE BOOTCAMPS · IPMD" : "BOOTCAMPS · IPMD";
-  const logo = isUB
-    ? await dataUri("/images/ultraboost/logo-ultraboost.svg", "image/svg+xml")
+  const tagline = `${(brand?.tagline ?? "Bootcamps").toUpperCase()} · IPMD`;
+  const logo = brand
+    ? await dataUri(brand.logo, mimeOf(brand.logo))
     : await dataUri("/logo-ipmd.png", "image/png");
   const photo = b?.image ? await dataUri(b.image, mimeOf(b.image)).catch(() => null) : null;
   const desc = b ? (b.description.length > 150 ? `${b.description.slice(0, 149).replace(/\s+\S*$/, "")}…` : b.description) : "";
@@ -47,7 +48,7 @@ export async function renderFormationOg(U: string, { params }: { params: Promise
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logo} alt="" width={76} height={76} />
             <div style={{ display: "flex", flexDirection: "column", marginLeft: 18 }}>
-              <div style={{ fontSize: 44, color: isUB ? "#000066" : "#111111", letterSpacing: -1 }}>{name}</div>
+              <div style={{ fontSize: 44, color: brand?.nameColor ?? "#111111", letterSpacing: -1 }}>{name}</div>
               <div style={{ fontSize: 17, color: "#737373", letterSpacing: 3 }}>{tagline}</div>
             </div>
           </div>

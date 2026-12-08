@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
 
 interface UltraBoostHeroProps {
   eyebrow: string;
   description: string;
   children?: ReactNode;
+  /** Univers dont on affiche le logo officiel (UltraBoost par défaut). */
+  universeId?: string;
+  /** Nom affiché à côté du logo. */
+  name?: string;
 }
 
 /**
@@ -14,7 +19,8 @@ interface UltraBoostHeroProps {
  * Logo officiel UltraBoost (public/images/ultraboost/logo-ultraboost.svg, non
  * modifié) + nom, et rattachement explicite à l'IPMD (logo IPMD officiel).
  */
-export function UltraBoostHero({ eyebrow, description, children }: UltraBoostHeroProps) {
+export function UltraBoostHero({ eyebrow, description, children, universeId = "ultraboost", name = "UltraBoost" }: UltraBoostHeroProps) {
+  const brand = getUniverseBrand(universeId) ?? getUniverseBrand("ultraboost")!;
   return (
     <section className="relative border-b border-neutral-200 bg-white">
       <div className="h-1 bg-ipmd-red" aria-hidden="true" />
@@ -23,8 +29,8 @@ export function UltraBoostHero({ eyebrow, description, children }: UltraBoostHer
           <div className="max-w-3xl">
             <div className="flex items-center gap-4 sm:gap-6">
               <Image
-                src="/images/ultraboost/logo-ultraboost.svg"
-                alt="Logo UltraBoost"
+                src={brand.logo}
+                alt={`Logo ${name}`}
                 width={112}
                 height={112}
                 priority
@@ -32,11 +38,14 @@ export function UltraBoostHero({ eyebrow, description, children }: UltraBoostHer
                 className="h-16 w-16 shrink-0 shadow-md sm:h-20 sm:w-20 lg:h-28 lg:w-28"
               />
               <div className="min-w-0">
-                <h1 className="text-4xl font-extrabold leading-none tracking-tight text-[#000066] sm:text-5xl lg:text-6xl">
-                  UltraBoost
+                <h1
+                  className="text-4xl font-extrabold leading-none tracking-tight sm:text-5xl lg:text-6xl"
+                  style={{ color: brand.nameColor }}
+                >
+                  {name}
                 </h1>
                 <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-500 sm:text-xs">
-                  Executive Bootcamps <span className="text-ipmd-red">·</span> IPMD
+                  {brand.tagline} <span className="text-ipmd-red">·</span> IPMD
                 </p>
               </div>
             </div>
