@@ -24,6 +24,7 @@ export default async function UltraBoostPage() {
   return (
     <>
       <PageHero
+        plain
         eyebrow={`${u?.icon ?? "⚡"} ${u?.tagline ?? "Bootcamps certifiants"}`}
         title={u?.name ?? "UltraBoost"}
         description={
@@ -47,6 +48,7 @@ export default async function UltraBoostPage() {
       />
 
       <CtaBanner
+        plain
         title="Prêt à booster votre carrière ?"
         description="Choisissez votre bootcamp et déposez votre demande d'admission — notre équipe vous recontacte rapidement."
         primary={{ label: "Demander une admission", href: "/admission?u=ultraboost" }}

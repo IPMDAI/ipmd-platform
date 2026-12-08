@@ -15,10 +15,10 @@ const THEMES = {
   light: {
     card: "bg-white text-neutral-800 border border-neutral-200/80 shadow-[0_6px_24px_-8px_rgba(0,0,0,0.12)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.18)] transition-shadow",
     cardLuxe: "",
-    band: "from-amber-100 via-white to-white",
-    bandLuxe: "from-amber-100 via-white to-white",
+    band: "bg-amber-50",
+    bandLuxe: "bg-amber-50",
     img: "opacity-100",
-    goldLine: "h-[3px] bg-gradient-to-r from-amber-300 via-amber-500 to-amber-300",
+    goldLine: "h-[3px] bg-amber-400",
     pill2: "bg-white/90 text-ipmd-red shadow-sm",
     title: "text-ipmd-red",
     subtitle: "text-amber-700",
@@ -26,7 +26,7 @@ const THEMES = {
     highlight: "text-amber-700",
     audience: "text-neutral-500",
     tile: "bg-neutral-50 ring-1 ring-neutral-200/80",
-    tilePrice: "bg-gradient-to-br from-amber-50 to-white ring-1 ring-amber-300/70",
+    tilePrice: "bg-amber-50 ring-1 ring-amber-300/70",
     tileLabel: "text-neutral-500",
     tileValue: "text-neutral-900",
     priceValue: "whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-xl",
@@ -60,15 +60,15 @@ const THEMES = {
     btnSize: "min-w-[11rem] flex-1 whitespace-nowrap px-3 py-2.5 text-center",
     headingMt: "mt-5",
     bodyPad: "p-5 sm:p-6",
-    divider: "my-4 h-px bg-gradient-to-r from-transparent via-neutral-300 to-transparent",
+    divider: "my-4 h-px bg-neutral-200",
     slotsList: "flex flex-col gap-1",
     slotMark: "•",
   },
   dark: {
     card: "bg-ipmd-black text-white shadow-xl ring-1 ring-amber-400/20",
     cardLuxe: "ring-amber-300/50",
-    band: "from-amber-500/25 via-ipmd-black to-ipmd-black",
-    bandLuxe: "from-amber-700/40 via-ipmd-black to-ipmd-black",
+    band: "bg-gradient-to-br from-amber-500/25 via-ipmd-black to-ipmd-black",
+    bandLuxe: "bg-gradient-to-br from-amber-700/40 via-ipmd-black to-ipmd-black",
     img: "opacity-70",
     goldLine: "",
     pill2: "bg-white/15 text-white backdrop-blur",
@@ -187,9 +187,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         key={b.id}
         className={`flex flex-col overflow-hidden rounded-3xl ${t.card} ${luxe ? t.cardLuxe : ""}`}
       >
-        {/* Bandeau image / dégradé */}
+        {/* Bandeau image */}
         <div
-          className={`relative flex ${t.bandH} items-end bg-gradient-to-br p-4 ${luxe ? t.bandLuxe : t.band}`}
+          className={`relative flex ${t.bandH} items-end p-4 ${luxe ? t.bandLuxe : t.band}`}
         >
           {b.image && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -297,7 +297,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         key={b.id}
         className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
       >
-        <div className="relative flex h-12 items-end bg-gradient-to-br from-amber-100 via-white to-white px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1">
+        <div className="relative flex h-12 items-end bg-amber-50 px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1">
           {b.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.image} alt={b.title} className="absolute inset-0 h-full w-full object-cover" />
@@ -311,7 +311,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
             </span>
           </div>
         </div>
-        <div className="h-[3px] bg-gradient-to-r from-amber-300 via-amber-500 to-amber-300" aria-hidden="true" />
+        <div className="h-[3px] bg-amber-400" aria-hidden="true" />
 
         <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-4 sm:pb-3.5 sm:pt-3 lg:[@media(max-height:800px)]:pb-2.5 lg:[@media(max-height:800px)]:pt-2">
           <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">{b.title}</h3>
@@ -355,7 +355,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               </li>
             </ul>
 
-            <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-gradient-to-br from-amber-50 to-white px-2 py-1 ring-1 ring-amber-300/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
+            <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-amber-50 px-2 py-1 ring-1 ring-amber-300/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
               <span className="text-[9px] font-bold uppercase tracking-wide text-neutral-500 sm:text-[10px]">💳 Frais de participation</span>
               <span className="whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-lg lg:[@media(max-height:800px)]:text-base">{b.price}</span>
             </div>
@@ -475,7 +475,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                   {formatItems.length > 0 ? (
                     <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{formatItems.map(renderCompactCard)}</div>
                   ) : (
-                    <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50 to-white p-8 text-center shadow-sm">
+                    <div className="rounded-2xl border border-amber-300/70 bg-white p-8 text-center shadow-sm">
                       <p className="text-3xl" aria-hidden="true">{currentFormat.icon}</p>
                       <p className="mt-2 text-xl font-extrabold text-ipmd-red">Prochainement</p>
                       <p className="mx-auto mt-1 max-w-md text-sm text-neutral-700">
