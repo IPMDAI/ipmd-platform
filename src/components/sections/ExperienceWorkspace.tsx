@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Section } from "@/components/ui/Section";
+import { AssistantAvatar } from "@/components/layout/AssistantAvatar";
+import { WaIcon } from "@/components/layout/WhatsAppFloat";
 import { UpcomingBootcampsGrid } from "@/components/ultraboost/UpcomingBootcamps";
 import { AnnualAgenda } from "@/components/sections/AnnualAgenda";
 import { HubSkills } from "@/components/sections/HubSkills";
@@ -45,7 +47,7 @@ export function ExperienceWorkspace({
       label: upcomingGroups?.label ?? "Prochains bootcamps",
       short: "Bootcamps",
       sublabel: upcomingGroups
-        ? `${upcomingGroups.formats.length} formats de bootcamp`
+        ? `${upcomingGroups.formats.length} formats de Bootcamps`
         : `${upcoming.length} session${upcoming.length > 1 ? "s" : ""} à venir`,
       render: () => <UpcomingBootcampsGrid universeId={universeId} />,
     });
@@ -119,12 +121,27 @@ export function ExperienceWorkspace({
     return () => document.body.classList.remove("has-workspace-bar");
   }, [hasPanels]);
 
+  // UltraBoost (mobile) : WhatsApp et l'assistante passent dans la barre du bas,
+  // leurs boutons flottants sont masqués pour ne plus recouvrir les cartes.
+  const contactInBar = !!upcomingGroups;
+  useEffect(() => {
+    if (!contactInBar) return;
+    document.body.classList.add("contact-in-bar");
+    return () => document.body.classList.remove("contact-in-bar");
+  }, [contactInBar]);
+
   if (!hasPanels) return null;
   const current = panels.find((p) => p.id === active) ?? panels[0];
 
+  // Univers à formats (UltraBoost) : rubrique élargie, marges latérales réduites.
+  const wide = !!upcomingGroups;
+  const frame = (children: ReactNode) =>
+    wide ? <div className="mx-auto w-full px-4 sm:px-6 lg:w-[95%] lg:px-0">{children}</div> : children;
+
   return (
     <>
-    <Section variant="light">
+    <Section variant="light" contained={!wide} compact={wide}>
+      {frame(<>
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-full bg-ipmd-red px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
           {eyebrow}
@@ -133,9 +150,44 @@ export function ExperienceWorkspace({
           {title}
         </h2>
       </div>
-      <p className="mt-2 max-w-2xl text-black/60">{intro}</p>
+      <p className={`mt-2 max-w-2xl text-black/60 ${wide ? "text-sm sm:text-base" : ""}`}>{intro}</p>
 
-      <div className="mt-8 lg:grid lg:gap-6 lg:grid-cols-[280px_1fr]">
+      {/* Mobile / tablette (UltraBoost) : rubriques complètes en grille 2 × 2, synchronisées avec la barre du bas */}
+      {wide && (
+        <div className="mt-5 grid grid-cols-2 gap-2 lg:hidden">
+          {panels.map((p) => {
+            const isActive = p.id === current.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setActive(p.id)}
+                aria-current={isActive}
+                className={`flex items-center gap-2 rounded-2xl border px-2.5 py-2 text-left transition-colors ${
+                  isActive ? "border-ipmd-red/30 bg-white shadow-sm" : "border-black/5 bg-white/60 hover:bg-white"
+                }`}
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base ${
+                    isActive ? "bg-ipmd-red/10" : "bg-ipmd-light"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {p.icon}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-[13px] font-bold leading-tight ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
+                    {p.label}
+                  </span>
+                  <span className="block text-[11px] leading-tight text-black/50">{p.sublabel}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`${wide ? "mt-4 lg:mt-8" : "mt-8"} lg:grid lg:gap-6 ${wide ? "lg:grid-cols-[220px_1fr] lg:gap-4" : "lg:grid-cols-[280px_1fr]"}`}>
         {/* Liste latérale — reste fixe (sticky) sur desktop */}
         <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
           <ul className="flex flex-col gap-2">
@@ -147,14 +199,14 @@ export function ExperienceWorkspace({
                     type="button"
                     onClick={() => setActive(p.id)}
                     aria-current={isActive}
-                    className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+                    className={`flex w-full items-center rounded-2xl border text-left transition-colors ${wide ? "gap-2.5 px-3 py-2.5" : "gap-3 px-4 py-3"} ${
                       isActive
                         ? "border-ipmd-red/30 bg-white shadow-sm"
                         : "border-black/5 bg-ipmd-light hover:bg-white"
                     }`}
                   >
                     <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
+                      className={`flex shrink-0 items-center justify-center rounded-xl ${wide ? "h-9 w-9 text-lg" : "h-11 w-11 text-xl"} ${
                         isActive ? "bg-ipmd-red/10" : "bg-white"
                       }`}
                     >
@@ -174,8 +226,9 @@ export function ExperienceWorkspace({
         </aside>
 
         {/* Contenu */}
-        <div ref={contentRef} className="min-w-0 scroll-mt-24 pb-20 lg:pb-0">{current.render()}</div>
+        <div ref={contentRef} className={`min-w-0 scroll-mt-24 lg:pb-0 ${wide ? "pb-4" : "pb-20"}`}>{current.render()}</div>
       </div>
+      </>)}
     </Section>
 
     {/* Menu du bas — pleine largeur, persistant, style application mobile (TikTok/Insta) */}
@@ -196,12 +249,36 @@ export function ExperienceWorkspace({
                 isActive ? "text-ipmd-red" : "text-ipmd-black/55"
               }`}
             >
-              {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-ipmd-red" />}
+              {isActive && <span className={`absolute top-0 h-0.5 rounded-full bg-ipmd-red ${contactInBar ? "inset-x-3" : "inset-x-6"}`} />}
               <span className="text-xl leading-none">{p.icon}</span>
               <span>{p.short}</span>
             </button>
           );
         })}
+        {contactInBar && (
+          <>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("ipmd:toggle-whatsapp"))}
+              aria-label="Contacter l'IPMD sur WhatsApp"
+              className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-bold text-[#128C7E]"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-white">
+                <WaIcon className="h-3.5 w-3.5" />
+              </span>
+              <span>WhatsApp</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("ipmd:toggle-assistant"))}
+              aria-label="Discuter avec l'assistante d'admission"
+              className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-bold text-ipmd-black/70"
+            >
+              <AssistantAvatar className="h-5 w-5 rounded-full" />
+              <span>Assistante</span>
+            </button>
+          </>
+        )}
       </div>
     </nav>
     </>

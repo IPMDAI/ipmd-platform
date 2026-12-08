@@ -59,6 +59,13 @@ const SUGGESTIONS = [
 export function AdmissionsChat() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  // Ouverture depuis la barre du bas d'UltraBoost (mobile), où le bouton flottant est masqué.
+  useEffect(() => {
+    const toggle = () => setOpen((v) => !v);
+    window.addEventListener("ipmd:toggle-assistant", toggle);
+    return () => window.removeEventListener("ipmd:toggle-assistant", toggle);
+  }, []);
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -298,7 +305,7 @@ export function AdmissionsChat() {
   const askedCount = messages.filter((m) => m.role === "user").length;
 
   return (
-    <div className={`fixed right-5 z-50 flex flex-col items-end gap-3 print:hidden ${
+    <div className={`float-container fixed right-5 z-50 flex flex-col items-end gap-3 print:hidden ${
       WORKSPACE_PAGES.includes(pathname ?? "") ? "bottom-[10.5rem] lg:bottom-24" : "bottom-24"
     }`}>
       {open && (
@@ -430,7 +437,7 @@ export function AdmissionsChat() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Discuter avec l'assistante d'admission"
-        className="flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-ipmd-black p-0 text-sm font-semibold text-white shadow-xl ring-1 ring-black/10 transition-transform hover:scale-105 active:scale-95 sm:w-auto sm:pr-5"
+        className="float-trigger flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-ipmd-black p-0 text-sm font-semibold text-white shadow-xl ring-1 ring-black/10 transition-transform hover:scale-105 active:scale-95 sm:w-auto sm:pr-5"
       >
         {open ? <span className="text-base">✕</span> : <><AssistantAvatar className="h-14 w-14 rounded-full" /><span className="hidden sm:inline">Poser une question</span></>}
       </button>

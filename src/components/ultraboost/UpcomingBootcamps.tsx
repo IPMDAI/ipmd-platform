@@ -285,10 +285,101 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
     );
   };
 
+  /**
+   * Carte COMPACTE (UltraBoost, classement par formats) : pensée pour afficher
+   * les quatre formations d'un format en grille 2 × 2 et les comparer d'un coup d'œil.
+   * Description sur 2 lignes (texte complet dans « Consulter le programme »).
+   */
+  const renderCompactCard = (b: UpcomingBootcamp) => {
+    const muted = "font-normal text-neutral-500";
+    return (
+      <article
+        key={b.id}
+        className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
+      >
+        <div className="relative flex h-12 items-end bg-gradient-to-br from-amber-100 via-white to-white px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-10">
+          {b.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={b.image} alt={b.title} className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <div className="relative flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-bold uppercase leading-tight tracking-wide text-ipmd-black shadow-sm sm:text-[10px]">
+              {b.badge}
+            </span>
+            <span className="hidden rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ipmd-red shadow-sm sm:inline">
+              80 % de pratique
+            </span>
+          </div>
+        </div>
+        <div className="h-[3px] bg-gradient-to-r from-amber-300 via-amber-500 to-amber-300" aria-hidden="true" />
+
+        <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-4 sm:pb-3.5 sm:pt-3 lg:[@media(max-height:800px)]:pb-2.5 lg:[@media(max-height:800px)]:pt-2">
+          <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">{b.title}</h3>
+          {/* Texte complet dans « Consulter le programme ». Sur ordinateur peu haut : 1 ligne (≤ 920 px)
+              puis masqué (≤ 800 px) pour garder les quatre cartes visibles ensemble. */}
+          <p
+            className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-neutral-700 max-sm:hidden lg:[@media(max-height:920px)]:line-clamp-1 lg:[@media(max-height:800px)]:hidden"
+            title={b.description}
+          >
+            {b.description}
+          </p>
+
+          {/* Infos + prix + boutons calés en bas : les cartes d'une rangée restent alignées */}
+          <div className="mt-auto pt-2 sm:pt-2.5">
+            <ul className="space-y-0.5 rounded-lg bg-neutral-50 px-2 py-1.5 text-[11.5px] font-semibold leading-snug text-neutral-900 ring-1 ring-neutral-200/80 sm:px-3 sm:text-[13px] lg:[@media(max-height:800px)]:space-y-0 lg:[@media(max-height:800px)]:leading-[1.3] lg:[@media(max-height:800px)]:py-1">
+              <li className="flex gap-1"><span aria-hidden="true">📅</span><span>{b.date}</span></li>
+              <li className="flex gap-1.5">
+                <span aria-hidden="true">⏱️</span>
+                <span><span className={muted}>Volume horaire :</span> {b.volume ?? b.duration}</span>
+              </li>
+              <li className="flex gap-1.5">
+                <span aria-hidden="true">📍</span>
+                <span><span className={muted}>Lieu :</span> {b.location}</span>
+              </li>
+              <li className="flex gap-1.5"><span aria-hidden="true">👥</span><span>{b.places}</span></li>
+              <li className="flex gap-1.5">
+                <span aria-hidden="true">⏰</span>
+                <span>
+                  <span className={muted}>{b.slotsLabel ?? "Créneaux disponibles (au choix)"} :</span>
+                  {b.slots.map((sl) => (
+                    <span key={sl} className="block">
+                      <span className="text-amber-600">•</span> {sl}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            </ul>
+
+            <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-gradient-to-br from-amber-50 to-white px-2 py-1 ring-1 ring-amber-300/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
+              <span className="text-[9px] font-bold uppercase tracking-wide text-neutral-500 sm:text-[10px]">💳 Frais de participation</span>
+              <span className="whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-lg">{b.price}</span>
+            </div>
+
+            <div className="mt-2 flex flex-col gap-1.5 border-t border-neutral-200 pt-2 lg:flex-row lg:flex-wrap lg:gap-2">
+              <button
+                type="button"
+                onClick={() => setSelected(b)}
+                className="flex-1 whitespace-nowrap rounded-full border border-ipmd-red bg-white px-1 py-1.5 text-center text-[11.5px] font-semibold sm:px-3 sm:text-[13px] lg:min-w-[9rem] lg:[@media(max-height:800px)]:py-1 text-ipmd-red transition-colors hover:bg-ipmd-red/5"
+              >
+                Consulter le programme
+              </button>
+              <Link
+                href={inscriptionHref(b)}
+                className="flex-1 whitespace-nowrap rounded-full border border-ipmd-red bg-ipmd-red px-1 py-1.5 text-center text-[11.5px] font-bold sm:px-3 sm:text-[13px] lg:min-w-[9rem] lg:[@media(max-height:800px)]:py-1 text-white shadow-sm transition-colors hover:bg-ipmd-red-dark"
+              >
+                Demande d&apos;inscription<span className="max-sm:hidden"> →</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <>
       {groups ? (
-        <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-6 xl:grid-cols-[270px_1fr]">
+        <div className="lg:grid lg:grid-cols-[210px_1fr] lg:gap-4">
           {/* Colonne des formats (2e colonne) + recherche */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
@@ -302,7 +393,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 className="w-full rounded-full border border-neutral-200 bg-white py-2.5 pl-10 pr-4 text-sm text-neutral-800 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-ipmd-red/50 focus:ring-2 focus:ring-ipmd-red/15"
               />
             </label>
-            <ul className="mt-3 grid grid-cols-2 gap-2 lg:flex lg:flex-col">
+            <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 lg:flex lg:flex-col">
               {groups.formats.map((f) => {
                 const isActive = !q && f.id === currentFormat?.id;
                 const count = list.filter((b) => b.format === f.id).length;
@@ -315,12 +406,12 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                         setQuery("");
                       }}
                       aria-current={isActive}
-                      className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors lg:px-4 lg:py-3 ${
+                      className={`flex h-full w-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors lg:py-3 ${
                         isActive ? "border-ipmd-red/30 bg-white shadow-sm" : "border-black/5 bg-ipmd-light hover:bg-white"
                       }`}
                     >
                       <span
-                        className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base lg:flex ${
+                        className={`hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm lg:flex ${
                           isActive ? "bg-ipmd-red/10" : "bg-white"
                         }`}
                         aria-hidden="true"
@@ -328,9 +419,8 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                         ⏱️
                       </span>
                       <span className="min-w-0">
-                        <span className={`block whitespace-nowrap text-sm font-bold ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
-                          <span className="lg:hidden">{f.short}</span>
-                          <span className="hidden lg:inline">{f.label}</span>
+                        <span className={`block text-[13px] font-bold leading-tight lg:whitespace-nowrap ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
+                          {f.label}
                         </span>
                         <span className="block text-xs text-black/50">
                           {count} session{count > 1 ? "s" : ""}
@@ -344,7 +434,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
           </aside>
 
           {/* Cartes du format choisi (3e colonne) ou résultats de recherche */}
-          <div className="mt-6 min-w-0 lg:mt-0">
+          <div className="mt-4 min-w-0 lg:mt-0">
             {q ? (
               searchGroups.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
@@ -355,7 +445,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                   {searchGroups.map(({ format, items }) => (
                     <section key={format.id}>
                       <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-neutral-500">{format.label}</h3>
-                      <div className="grid gap-6">{items.map(renderCard)}</div>
+                      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{items.map(renderCompactCard)}</div>
                     </section>
                   ))}
                 </div>
@@ -363,14 +453,14 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
             ) : (
               currentFormat && (
                 <>
-                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 lg:[@media(max-height:800px)]:hidden">
                     <h3 className="text-lg font-extrabold text-ipmd-black">{currentFormat.label}</h3>
                     <span className="text-xs font-semibold text-neutral-500">
                       {formatItems.length} session{formatItems.length > 1 ? "s" : ""}
                     </span>
                   </div>
                   {formatItems.length > 0 ? (
-                    <div className="grid gap-6">{formatItems.map(renderCard)}</div>
+                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{formatItems.map(renderCompactCard)}</div>
                   ) : (
                     <p className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
                       Sessions bientôt annoncées.

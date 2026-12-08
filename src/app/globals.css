@@ -98,6 +98,23 @@ body {
   }
 }
 
+/* UltraBoost (mobile) : WhatsApp et l'assistante sont dans la barre du bas ;
+   on masque leurs boutons flottants pour qu'ils ne recouvrent pas les cartes. */
+@media (max-width: 1023px) {
+  body.contact-in-bar .float-trigger {
+    display: none;
+  }
+}
+/* Sur ordinateur, ils passent en bas à gauche, sous la colonne des rubriques
+   (zone libre), au lieu de recouvrir les cartes de droite. */
+@media (min-width: 1024px) {
+  body.contact-in-bar .float-container {
+    left: 1.25rem;
+    right: auto;
+    align-items: flex-start;
+  }
+}
+
 /* Dégradé radial utilitaire pour les fonds sombres */
 .bg-grid {
   background-image:
