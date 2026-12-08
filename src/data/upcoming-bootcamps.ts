@@ -41,7 +41,7 @@ export type UpcomingBootcamp = {
   location: string;
   price: string;
   slots: string[];
-  /** Intitulé du bloc horaires (défaut : « Créneaux disponibles (au choix) »). */
+  /** Intitulé du bloc horaires (défaut : « Sessions disponibles (au choix) »). */
   slotsLabel?: string;
   slotsNote?: string;
   image?: string;
@@ -80,18 +80,22 @@ export type BootcampFormat = {
 };
 
 /** Univers dont les sessions sont classées par format de durée. */
+/** Les cinq catégories de Bootcamps et leur certification — communes aux quatre univers. */
+const BOOTCAMP_FORMATS: BootcampFormat[] = [
+  { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h", certificate: "Microcertificat professionnel", icon: "zap" },
+  { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois", certificate: "Certificat professionnel", icon: "file" },
+  { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois", certificate: "Certificat professionnel métier (Reconversion)", icon: "refresh" },
+  { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois", certificate: "Certificat de compétences professionnelles", icon: "layers" },
+  // Formations à définir : la catégorie affiche « Prochainement ».
+  { id: "280h-10mois", label: "Bootcamp 280 h · 10 mois", short: "280 h · 10 mois", certificate: "Certificat supérieur d'expertise professionnelle", icon: "award" },
+];
+
+/** Catégories sans session publiée : affichées « Prochainement » (aucune date ni programme inventé). */
 const UPCOMING_GROUPS: Record<string, { label: string; formats: BootcampFormat[] }> = {
-  ultraboost: {
-    label: "Prochains Bootcamps 2027",
-    formats: [
-      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h", certificate: "Microcertificat professionnel", icon: "zap" },
-      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois", certificate: "Certificat professionnel", icon: "file" },
-      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois", certificate: "Certificat professionnel métier (Reconversion)", icon: "refresh" },
-      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois", certificate: "Certificat de compétences professionnelles", icon: "layers" },
-      // Formations à définir : la catégorie affiche « Prochainement ».
-      { id: "280h-10mois", label: "Bootcamp 280 h · 10 mois", short: "280 h · 10 mois", certificate: "Certificat supérieur d'expertise professionnelle", icon: "award" },
-    ],
-  },
+  ultraboost: { label: "Prochains Bootcamps 2027", formats: BOOTCAMP_FORMATS },
+  ultrajobs: { label: "Prochains Bootcamps", formats: BOOTCAMP_FORMATS },
+  ultraexecutive: { label: "Prochains Bootcamps", formats: BOOTCAMP_FORMATS },
+  seniorshub: { label: "Prochains Bootcamps", formats: BOOTCAMP_FORMATS },
 };
 
 /**
@@ -256,8 +260,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 20 participants",
       location: "UltraJobs à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -272,8 +278,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 20 participants",
       location: "UltraJobs à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -288,8 +296,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 20 participants",
       location: "UltraJobs à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -304,8 +314,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 20 participants",
       location: "UltraJobs à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
   ],
@@ -324,8 +336,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 15 participants",
       location: "SeniorsHub à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 9h – 12h", "Créneau Après-midi · 14h – 17h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 9 h – 12 h", "Session de l'après-midi : 14 h – 17 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -340,8 +354,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 15 participants",
       location: "SeniorsHub à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 9h – 12h", "Créneau Après-midi · 14h – 17h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 9 h – 12 h", "Session de l'après-midi : 14 h – 17 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -356,8 +372,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 15 participants",
       location: "SeniorsHub à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 9h – 12h", "Créneau Après-midi · 14h – 17h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 9 h – 12 h", "Session de l'après-midi : 14 h – 17 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -372,8 +390,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 15 participants",
       location: "SeniorsHub à Abidjan",
       price: "150 000 FCFA",
-      slots: ["Créneau Matin · 9h – 12h", "Créneau Après-midi · 14h – 17h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 9 h – 12 h", "Session de l'après-midi : 14 h – 17 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
   ],
@@ -394,8 +414,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 12 participants",
       location: "UltraExecutive à Abidjan",
       price: "585 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -412,8 +434,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 12 participants",
       location: "UltraExecutive à Abidjan",
       price: "585 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
     {
@@ -431,7 +455,9 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 25 participants",
       location: "Comoé Lodge — Grand-Bassam",
       price: "850 000 FCFA",
-      slots: ["Créneau Matin · 7h30 – 12h30", "Créneau Après-midi · 14h – 17h"],
+      slots: ["Session du matin : 7 h 30 – 12 h 30", "Session de l'après-midi : 14 h – 17 h"],
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "luxe",
     },
     {
@@ -448,8 +474,10 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       places: "Limité à 12 participants",
       location: "UltraExecutive à Abidjan",
       price: "585 000 FCFA",
-      slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-      slotsNote: "Chaque participant choisit le créneau qui lui convient.",
+      slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+      slotsNote: "Choisissez la session qui vous convient.",
+      slotsLabel: "Horaires de formation (au choix)",
+      format: "2-15h",
       variant: "premium",
     },
   ],

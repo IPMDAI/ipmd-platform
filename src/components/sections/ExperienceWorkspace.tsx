@@ -139,7 +139,7 @@ export function ExperienceWorkspace({
   // Design moderne : rubrique élargie, marges latérales réduites, icônes au trait.
   const wide = modern;
   const frame = (children: ReactNode) =>
-    wide ? <div className="mx-auto w-full px-4 sm:px-6 lg:w-[95%] lg:px-0">{children}</div> : children;
+    wide ? <div className="mx-auto w-full px-4 sm:px-6 lg:w-[95%] lg:max-w-[1800px] lg:px-0">{children}</div> : children;
 
   return (
     <>

@@ -197,7 +197,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
             <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-sm ring-1 ring-neutral-200/80">
               <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 <LineIcon name="clock" className="mr-1 inline-block h-3.5 w-3.5 align-[-2px] text-ipmd-red" />
-                {b.slotsLabel ?? "Créneaux disponibles (au choix)"}
+                {b.slotsLabel ?? "Sessions disponibles (au choix)"}
               </p>
               <ul className="mt-1 space-y-0.5 font-semibold text-neutral-900">
                 {b.slots.map((s) => (

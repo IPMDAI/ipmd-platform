@@ -40,6 +40,8 @@ export default async function SeniorsHubPage() {
 
       <UniverseVideo universeId="seniorshub" />
 
+      <ExperienceWorkspace universeId="seniorshub" />
+
       <BootcampFormulas universeId="seniorshub" dbFormulas={certFormulaItems(catalog, "seniorshub")} />
 
       <Section variant="white">
@@ -61,8 +63,6 @@ export default async function SeniorsHubPage() {
           <UltraJobsCatalog items={items} universe="seniorshub" />
         </div>
       </Section>
-
-      <ExperienceWorkspace universeId="seniorshub" />
 
       <CtaBanner
         title="Prêt à valoriser votre expérience ?"

@@ -50,7 +50,7 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
     <>
       {!hideSlots && (
         <>
-          <Heading t={t} icon="⏰" name="clock" label={b.slotsLabel ?? "Créneaux disponibles (au choix)"} />
+          <Heading t={t} icon="⏰" name="clock" label={b.slotsLabel ?? "Sessions disponibles (au choix)"} />
           <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
             {b.slots.map((s) => (
               <li key={s} className="flex gap-2"><span className={t.check}>{t.slotMark}</span>{s}</li>

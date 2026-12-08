@@ -143,9 +143,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
             {t.divider && <div className={t.divider} aria-hidden="true" />}
 
-            {/* Créneaux / horaires */}
+            {/* Sessions / horaires */}
             <div className={`${t.slotsMt} rounded-xl p-3 ${t.tile}`}>
-              <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ {b.slotsLabel ?? "Créneaux disponibles (au choix)"}</p>
+              <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ {b.slotsLabel ?? "Sessions disponibles (au choix)"}</p>
               <div className={`mt-1 text-sm ${t.slotsList}`}>
                 {b.slots.map((s) => (
                   <span key={s} className={`font-semibold ${t.check}`}>{t.slotMark} <span className={t.slotText}>{s}</span></span>
@@ -253,7 +253,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               <div className={`mt-0.5 @[540px]:mt-0 ${row}`}>
                 {ico("clock")}
                 <span>
-                  <span className={muted}>{b.slotsLabel ?? "Créneaux disponibles (au choix)"} :</span>
+                  <span className={muted}>{b.slotsLabel ?? "Sessions disponibles (au choix)"} :</span>
                   {b.slots.map((sl) => (
                     <span key={sl} className="block">
                       <span className="text-neutral-400">•</span> {sl}

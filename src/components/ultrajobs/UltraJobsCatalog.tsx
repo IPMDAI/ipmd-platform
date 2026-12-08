@@ -165,7 +165,7 @@ export function UltraJobsCatalog({
                 </ul>
               </div>
               <div className="rounded-xl bg-white/5 p-3">
-                <p className="text-sm font-bold text-white/85">Créneaux horaires</p>
+                <p className="text-sm font-bold text-white/85">Horaires des sessions</p>
                 <ul className="mt-1 space-y-0.5 text-xs text-white/65">
                   {ULTRAJOBS_CRENEAUX.map((c) => <li key={c}>• {c}</li>)}
                 </ul>
