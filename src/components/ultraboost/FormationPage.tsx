@@ -159,7 +159,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
             <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-amber-50 shadow-sm">
               {b.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.image} alt={b.title} className="aspect-[16/10] w-full object-cover" />
+                <img src={b.image} alt={b.title} className="aspect-[16/10] w-full bg-neutral-100 object-contain" />
               )}
               <div className="h-[3px] bg-amber-400" aria-hidden="true" />
             </div>

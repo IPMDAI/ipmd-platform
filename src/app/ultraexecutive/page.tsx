@@ -35,11 +35,12 @@ export default async function UltraExecutivePage() {
         <Button href="/admission?u=ultraexecutive">Demander une admission</Button>
       </UltraBoostHero>
 
-      <UniverseVideo universeId="ultraexecutive" />
-
       <ExperienceWorkspace universeId="ultraexecutive" />
 
       <BootcampFormulas universeId="ultraexecutive" dbFormulas={certFormulaItems(catalog, "ultraexecutive")} />
+
+      {/* Carrousel / vidéos : sous le catalogue, image entière (aucun texte coupé). */}
+      <UniverseVideo universeId="ultraexecutive" fit="contain" />
 
       <CtaBanner
         title="Prêt à piloter la transformation ?"

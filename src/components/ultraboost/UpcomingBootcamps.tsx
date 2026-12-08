@@ -206,7 +206,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 <img
                   src={b.image}
                   alt={b.title}
-                  className="aspect-[3/2] w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                  className="aspect-[3/2] w-full object-contain transition-transform duration-300 hover:scale-[1.03]"
                 />
               )}
             </Link>
@@ -372,7 +372,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                       <h3 className="mb-3 text-sm font-bold text-neutral-600">
                         <span className="text-ipmd-red">{format.label}</span> · {format.certificate}
                       </h3>
-                      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{items.map(renderCompactCard)}</div>
+                      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide">{items.map(renderCompactCard)}</div>
                     </section>
                   ))}
                 </div>
@@ -394,7 +394,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     </span>
                   </div>
                   {formatItems.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 lg:[@media(max-height:800px)]:gap-3">{formatItems.map(renderCompactCard)}</div>
+                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">{formatItems.map(renderCompactCard)}</div>
                   ) : (
                     <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
                       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ipmd-red/10 text-ipmd-red ring-1 ring-ipmd-red/20">
@@ -415,7 +415,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
       ) : (
         isLight ? (
           // Univers sans formats : même carte que UltraBoost, deux par rangée sur grand écran.
-          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 lg:[@media(max-height:800px)]:gap-3">
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">
             {list.map(renderCompactCard)}
           </div>
         ) : (

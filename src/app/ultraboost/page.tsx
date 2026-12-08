@@ -33,8 +33,6 @@ export default async function UltraBoostPage() {
         <Button href="/admission?u=ultraboost">Demander une admission</Button>
       </UltraBoostHero>
 
-      <UniverseVideo universeId="ultraboost" />
-
       <ExperienceWorkspace universeId="ultraboost" />
 
       <BootcampFormulas
@@ -42,6 +40,9 @@ export default async function UltraBoostPage() {
         dbFormulas={certFormulaItems(catalog, "ultraboost")}
         showDisclaimer={false}
       />
+
+      {/* Carrousel / vidéos : sous le catalogue, image entière (aucun texte coupé). */}
+      <UniverseVideo universeId="ultraboost" fit="contain" />
 
       <CtaBanner
         plain

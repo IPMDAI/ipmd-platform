@@ -24,7 +24,7 @@ export function UltraBoostHero({ eyebrow, description, children, universeId = "u
   return (
     <section className="relative border-b border-neutral-200 bg-white">
       <div className="h-1 bg-ipmd-red" aria-hidden="true" />
-      <Container className="py-10 sm:py-14 lg:py-16">
+      <Container className="py-8 sm:py-10 lg:py-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           <div className="max-w-3xl">
             <div className="flex items-center gap-4 sm:gap-6">

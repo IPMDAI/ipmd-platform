@@ -38,8 +38,6 @@ export default async function SeniorsHubPage() {
         <Button href="/admission?u=seniorshub">Demander une admission</Button>
       </UltraBoostHero>
 
-      <UniverseVideo universeId="seniorshub" />
-
       <ExperienceWorkspace universeId="seniorshub" />
 
       <BootcampFormulas universeId="seniorshub" dbFormulas={certFormulaItems(catalog, "seniorshub")} />
@@ -63,6 +61,9 @@ export default async function SeniorsHubPage() {
           <UltraJobsCatalog items={items} universe="seniorshub" />
         </div>
       </Section>
+
+      {/* Carrousel / vidéos : sous le catalogue, image entière (aucun texte coupé). */}
+      <UniverseVideo universeId="seniorshub" fit="contain" />
 
       <CtaBanner
         title="Prêt à valoriser votre expérience ?"

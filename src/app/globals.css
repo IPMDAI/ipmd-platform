@@ -172,3 +172,11 @@ body {
     color-adjust: exact !important;
   }
 }
+
+/* Catalogue des Bootcamps : sur très grands écrans, plus de colonnes au lieu
+   de cartes étirées (mêmes proportions qu'en 1920 px). */
+@media (min-width: 2200px) {
+  .bootcamp-grid-wide {
+    grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+  }
+}

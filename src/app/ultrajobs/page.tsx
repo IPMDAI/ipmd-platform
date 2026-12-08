@@ -38,8 +38,6 @@ export default async function UltraJobsPage() {
         <Button href="/admission?u=ultrajobs">Demander une admission</Button>
       </UltraBoostHero>
 
-      <UniverseVideo universeId="ultrajobs" />
-
       <ExperienceWorkspace universeId="ultrajobs" />
 
       <BootcampFormulas universeId="ultrajobs" dbFormulas={certFormulaItems(catalog, "ultrajobs")} />
@@ -55,6 +53,9 @@ export default async function UltraJobsPage() {
           <UltraJobsCatalog items={items} />
         </div>
       </Section>
+
+      {/* Carrousel / vidéos : sous le catalogue, image entière (aucun texte coupé). */}
+      <UniverseVideo universeId="ultrajobs" fit="contain" />
 
       <CtaBanner
         title="Prêt à décrocher votre métier digital ?"

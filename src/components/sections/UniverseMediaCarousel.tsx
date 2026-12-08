@@ -14,11 +14,15 @@ const AUTOPLAY_MS = 2000; // défilement automatique toutes les 2 s
 export function UniverseMediaCarousel({
   media,
   aspectClassName = "aspect-video",
+  fit = "cover",
 }: {
   media: CarouselMedia[];
   /** Ratio du cadre (défaut 16:9). Ex. "aspect-video sm:aspect-[2/1]" pour un bandeau plus court. */
   aspectClassName?: string;
+  /** « contain » : média entier sur fond gris clair uni (rien n'est coupé). */
+  fit?: "cover" | "contain";
 }) {
+  const objectFit = fit === "contain" ? "object-contain" : "object-cover";
   const [index, setIndex] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const count = media.length;
@@ -38,7 +42,7 @@ export function UniverseMediaCarousel({
   }, [count, videoPlaying, index]);
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-ipmd-black shadow-xl ring-1 ring-black/5">
+    <div className={`relative overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5 ${fit === "contain" ? "bg-neutral-100" : "bg-ipmd-black"}`}>
       <div className={`${aspectClassName} w-full`}>
         {current.type === "video" ? (
           <video
@@ -47,14 +51,14 @@ export function UniverseMediaCarousel({
             controls
             preload="metadata"
             playsInline
-            className="h-full w-full object-cover"
+            className={`h-full w-full ${objectFit}`}
             onPlay={() => setVideoPlaying(true)}
             onPause={() => setVideoPlaying(false)}
             onEnded={() => { setVideoPlaying(false); setIndex((i) => (i + 1) % count); }}
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={current.src} src={current.src} alt="" className="h-full w-full object-cover" />
+          <img key={current.src} src={current.src} alt="" className={`h-full w-full ${objectFit}`} />
         )}
       </div>
 

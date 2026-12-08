@@ -43,19 +43,28 @@ export function UniverseVideo({
   universeId,
   className,
   aspectClassName,
+  fit = "cover",
 }: {
   universeId: string;
   /** Padding vertical de la section (ex. "!py-8 sm:!py-10" pour resserrer). */
   className?: string;
   /** Ratio du média (ex. "aspect-video sm:aspect-[2/1]" pour un bandeau plus court). */
   aspectClassName?: string;
+  /** « contain » : média affiché en entier (aucun texte intégré coupé), cadre 3:2 plus compact. */
+  fit?: "cover" | "contain";
 }) {
   const media = getMedia(`videos-${universeId}`);
   if (media.length === 0) return null;
 
   return (
     <Section variant="white" className={className}>
-      <UniverseMediaCarousel media={media} aspectClassName={aspectClassName} />
+      {fit === "contain" ? (
+        <div className="mx-auto max-w-4xl">
+          <UniverseMediaCarousel media={media} aspectClassName={aspectClassName ?? "aspect-[3/2]"} fit="contain" />
+        </div>
+      ) : (
+        <UniverseMediaCarousel media={media} aspectClassName={aspectClassName} />
+      )}
     </Section>
   );
 }
