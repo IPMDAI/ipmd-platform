@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Section } from "@/components/ui/Section";
 import { getUpcoming, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 
-const META = (label: string, value: string, icon: string) => ({ label, value, icon });
+const META = (label: string, value: string, icon: string, extra?: string) => ({ label, value, icon, extra });
 
 /** Section « Prochains bootcamps » d'un univers (rien si aucune session). */
 export function UpcomingBootcamps({ universeId }: { universeId: string }) {
@@ -38,7 +38,12 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
   const [selected, setSelected] = useState<UpcomingBootcamp | null>(null);
   if (list.length === 0) return null;
 
-  const inscriptionHref = `/inscription-bootcamp?u=${universeId}`;
+  // Les sessions au programme détaillé (modules validés) transmettent leur id (b)
+  // au formulaire, qui affiche alors le titre et les dates. Les autres gardent le lien d'origine.
+  const inscriptionHref = (b: UpcomingBootcamp) =>
+    b.modules
+      ? `/inscription-bootcamp?u=${universeId}&b=${encodeURIComponent(b.id)}`
+      : `/inscription-bootcamp?u=${universeId}`;
 
   return (
     <>
@@ -87,7 +92,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 {/* Infos pratiques */}
                 <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
                   {[
-                    META("Date", b.date, "📅"),
+                    META("Date", b.date, "📅", b.duration),
                     META("Places limitées", b.places, "👥"),
                     META("Lieu", b.location, "📍"),
                     META("Frais de participation", b.price, "💳"),
@@ -95,6 +100,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     <div key={m.label} className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
                       <p className="text-[10px] font-bold uppercase tracking-wide text-white/45">{m.icon} {m.label}</p>
                       <p className="mt-0.5 font-semibold text-white/90">{m.value}</p>
+                      {m.extra && <p className="mt-0.5 text-xs font-semibold text-amber-200">⏱️ {m.extra}</p>}
                     </div>
                   ))}
                 </div>
@@ -119,7 +125,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     Consulter le programme
                   </button>
                   <Link
-                    href={inscriptionHref}
+                    href={inscriptionHref(b)}
                     className="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-ipmd-black transition-opacity hover:opacity-90"
                   >
                     Demande d&apos;inscription →
@@ -172,6 +178,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
             <div className="mt-4 space-y-1 border-y border-white/10 py-3 text-sm">
               <p><span className="text-white/55">📅 Date :</span> {selected.date}</p>
+              {selected.duration && (
+                <p><span className="text-white/55">⏱️ Durée totale :</span> {selected.duration}</p>
+              )}
               <p><span className="text-white/55">📍 Lieu :</span> {selected.location}</p>
               <p><span className="text-white/55">👥 Places :</span> {selected.places}</p>
               <p><span className="text-white/55">💳 Frais de participation :</span> <span className="font-bold text-amber-200">{selected.price}</span></p>
@@ -238,7 +247,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
             <div className="mt-5 flex gap-2">
               <Link
-                href={inscriptionHref}
+                href={inscriptionHref(selected)}
                 className="flex-1 rounded-full bg-amber-400 px-6 py-3 text-center text-sm font-bold text-ipmd-black transition-opacity hover:opacity-90"
               >
                 Demande d&apos;inscription

@@ -3,6 +3,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/ui/Section";
 import { BootcampInscriptionForm } from "@/components/forms/BootcampInscriptionForm";
 import { getUniverse } from "@/data/universes";
+import { getUpcomingById } from "@/data/upcoming-bootcamps";
 
 export const metadata: Metadata = {
   title: "Inscription bootcamp",
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
 export default async function BootcampInscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ u?: string }>;
+  searchParams: Promise<{ u?: string; b?: string }>;
 }) {
-  const { u } = await searchParams;
+  const { u, b } = await searchParams;
   const universe = u ? getUniverse(u) : undefined;
   const defaultUniverse =
     universe && universe.kind === "certificat" ? universe.id : "";
+  // Session choisie depuis la carte « Prochains bootcamps » (facultatif).
+  const session = defaultUniverse && b ? getUpcomingById(defaultUniverse, b) : undefined;
 
   return (
     <>
@@ -38,8 +41,23 @@ export default async function BootcampInscriptionPage({
             Les champs marqués d&apos;un <span className="text-ipmd-red">*</span>{" "}
             sont obligatoires.
           </p>
+          {session && (
+            <div className="mt-4 rounded-2xl bg-white p-4 text-sm ring-1 ring-black/10">
+              <p className="font-bold text-ipmd-black">{session.title}</p>
+              <p className="mt-1 text-black/65">
+                📅 Du {session.date}
+                {session.duration ? ` · ⏱️ ${session.duration}` : ""}
+              </p>
+              <p className="text-black/65">
+                📍 {session.location} · 💳 {session.price} · 👥 {session.places}
+              </p>
+            </div>
+          )}
           <div className="mt-6">
-            <BootcampInscriptionForm defaultUniverse={defaultUniverse} />
+            <BootcampInscriptionForm
+              defaultUniverse={defaultUniverse}
+              defaultProgram={session ? `${session.title} — du ${session.date}` : ""}
+            />
           </div>
         </div>
       </Section>

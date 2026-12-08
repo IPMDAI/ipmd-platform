@@ -41,8 +41,11 @@ async function uploadDoc(
 
 export function BootcampInscriptionForm({
   defaultUniverse = "",
+  defaultProgram = "",
 }: {
   defaultUniverse?: string;
+  /** Bootcamp pré-rempli quand on arrive depuis une session précise. */
+  defaultProgram?: string;
 }) {
   const [state, setState] = useState<FormResult | null>(null);
   const [pending, setPending] = useState(false);
@@ -146,7 +149,7 @@ export function BootcampInscriptionForm({
             </select>
           </Field>
           <Field label="Bootcamp souhaité" htmlFor="programInterest" required>
-            <input id="programInterest" name="programInterest" type="text" required placeholder="Ex. IA générative, Community management…" className={inputBase} />
+            <input id="programInterest" name="programInterest" type="text" required defaultValue={defaultProgram} placeholder="Ex. IA générative, Community management…" className={inputBase} />
           </Field>
         </div>
 

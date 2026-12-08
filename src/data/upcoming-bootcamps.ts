@@ -19,6 +19,8 @@ export type UpcomingBootcamp = {
   /** Public visé (optionnel). */
   audience?: string;
   date: string;
+  /** Durée totale (ex. « 15 heures sur 5 jours »). */
+  duration?: string;
   places: string;
   location: string;
   price: string;
@@ -43,11 +45,11 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     {
       id: "ia-quotidien-janv-2027",
       image: "/carousel-ia/1.png",
-      title: "L'Intelligence Artificielle au quotidien",
-      subtitle: "IA & ChatGPT · Outils digitaux · Automatisation",
+      title: "L'intelligence artificielle au quotidien",
       badge: "Bootcamp Premium à Abidjan",
       description:
-        "Bootcamp 80 % pratique pour maîtriser les outils digitaux et d'intelligence artificielle (dont ChatGPT) dans vos activités professionnelles et personnelles : gagner en productivité, en autonomie et en performance au quotidien.",
+        "Un Bootcamp intensif, à 80 % pratique, pour apprendre à utiliser efficacement les outils digitaux et d'intelligence artificielle dans vos activités professionnelles et personnelles. Gagnez du temps, automatisez vos tâches, développez votre créativité et améliorez vos performances au quotidien.",
+      duration: "5 jours, soit 15 heures de formation par participant",
       generalObjective:
         "Acquérir les connaissances et les compétences pratiques nécessaires à l'utilisation efficace des outils digitaux et d'intelligence artificielle dans les activités professionnelles et personnelles, afin d'améliorer sa productivité, son autonomie et ses performances au quotidien.",
       objectives: [
@@ -329,4 +331,9 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
 /** Renvoie les sessions à venir d'un univers (vide si aucune). */
 export function getUpcoming(universeId: string): UpcomingBootcamp[] {
   return UPCOMING_BY_UNIVERSE[universeId] ?? [];
+}
+
+/** Retrouve une session par son id dans un univers (undefined si absente). */
+export function getUpcomingById(universeId: string, id: string): UpcomingBootcamp | undefined {
+  return getUpcoming(universeId).find((b) => b.id === id);
 }
