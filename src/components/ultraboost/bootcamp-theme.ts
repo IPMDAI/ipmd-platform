@@ -4,6 +4,8 @@
  */
 export const THEMES = {
   light: {
+    /** Icônes monochromes au trait (au lieu des émojis). */
+    mono: true,
     card: "bg-white text-neutral-800 border border-neutral-200/80 shadow-[0_6px_24px_-8px_rgba(0,0,0,0.12)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.18)] transition-shadow",
     cardLuxe: "",
     band: "bg-amber-50",
@@ -56,6 +58,7 @@ export const THEMES = {
     slotMark: "•",
   },
   dark: {
+    mono: false,
     card: "bg-ipmd-black text-white shadow-xl ring-1 ring-amber-400/20",
     cardLuxe: "ring-amber-300/50",
     band: "bg-gradient-to-br from-amber-500/25 via-ipmd-black to-ipmd-black",

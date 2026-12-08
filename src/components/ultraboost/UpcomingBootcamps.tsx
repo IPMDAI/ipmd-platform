@@ -7,6 +7,7 @@ import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, type Upco
 import { THEMES } from "./bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
 import { ShareButton } from "./ShareButton";
+import { LineIcon, type IconName } from "./LineIcon";
 
 const META = (label: string, value: string, icon: string, extra?: string) => ({ label, value, icon, extra });
 
@@ -179,13 +180,15 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
    */
   const renderCompactCard = (b: UpcomingBootcamp) => {
     const muted = "font-normal text-neutral-500";
+    const row = "flex gap-1.5";
+    const ico = (name: IconName) => (
+      <LineIcon name={name} className="mt-[2px] h-3.5 w-3.5 text-ipmd-red sm:h-4 sm:w-4" />
+    );
     return (
       <article
         key={b.id}
-        className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
+        className="@container flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
       >
-        <div className="h-[3px] bg-amber-400" aria-hidden="true" />
-
         <div className="flex flex-1 flex-col p-2.5 sm:p-3.5 lg:[@media(max-height:800px)]:p-2.5">
           {/* Photo entière (format 3:2, sans rien dessus) + intitulé, certificat, description, partage */}
           <div className="flex flex-col gap-2 sm:flex-row sm:gap-3.5">
@@ -204,24 +207,25 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               )}
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
-              <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">
+              <h3 className="text-[14px] font-extrabold leading-snug text-ipmd-red sm:text-[16.5px] lg:[@media(max-height:800px)]:text-[15px]">
                 <Link href={bootcampPath(universeId, b)} className="hover:underline">
                   {b.title}
                 </Link>
               </h3>
               {getCertificate(universeId, b) && (
-                <p className="mt-0.5 text-[11px] font-semibold leading-snug text-neutral-600 sm:text-[12px]">
-                  🎓 {getCertificate(universeId, b)}
+                <p className="mt-0.5 flex items-start gap-1 text-[11px] font-semibold leading-snug text-neutral-600 sm:text-[12px]">
+                  <LineIcon name="graduation" className="mt-px h-3.5 w-3.5 text-ipmd-red" />
+                  {getCertificate(universeId, b)}
                 </p>
               )}
               {/* Texte complet sur la page de la formation et dans « Consulter le programme ». */}
               <p
-                className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-neutral-600 max-sm:hidden lg:[@media(max-height:920px)]:hidden"
+                className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-neutral-600 max-sm:hidden @[540px]:line-clamp-4 lg:[@media(max-height:920px)]:hidden"
                 title={b.description}
               >
                 {b.description}
               </p>
-              <div className="mt-1.5 sm:mt-auto sm:pt-1.5">
+              <div className="mt-2">
                 <ShareButton
                   path={bootcampPath(universeId, b)}
                   title={b.title}
@@ -234,32 +238,37 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
           {/* Infos + prix + boutons calés en bas : les cartes d'une rangée restent alignées */}
           <div className="mt-auto pt-2 sm:pt-2.5">
-            <ul className="space-y-0.5 rounded-lg bg-neutral-50 px-2 py-1.5 text-[11.5px] font-semibold leading-snug text-neutral-900 ring-1 ring-neutral-200/80 sm:px-3 sm:text-[13px] lg:[@media(max-height:800px)]:space-y-0 lg:[@media(max-height:800px)]:leading-[1.3] lg:[@media(max-height:800px)]:py-1">
-              <li className="flex gap-1"><span aria-hidden="true">📅</span><span>{b.date}</span></li>
-              <li className="flex gap-1.5">
-                <span aria-hidden="true">⏱️</span>
-                <span><span className={muted}>Volume horaire :</span> {b.volume ?? b.duration}</span>
-              </li>
-              <li className="flex gap-1.5">
-                <span aria-hidden="true">📍</span>
-                <span><span className={muted}>Lieu :</span> {b.location}</span>
-              </li>
-              <li className="flex gap-1.5"><span aria-hidden="true">👥</span><span>{b.places}</span></li>
-              <li className="flex gap-1.5">
-                <span aria-hidden="true">⏰</span>
+            {/* Infos : 1 colonne, ou 2 colonnes (infos | horaires) sur les cartes larges, sans espace vide */}
+            <div className="rounded-lg bg-neutral-50 px-2 py-1.5 text-[11.5px] font-semibold leading-snug text-neutral-900 ring-1 ring-neutral-200/80 sm:px-3 sm:text-[13px] @[540px]:grid @[540px]:grid-cols-[1.3fr_1fr] @[540px]:gap-x-4 lg:[@media(max-height:800px)]:py-1 lg:[@media(max-height:800px)]:leading-[1.3]">
+              <ul className="space-y-0.5 lg:[@media(max-height:800px)]:space-y-0">
+                <li className={row}>{ico("calendar")}<span>{b.date}</span></li>
+                <li className={row}>
+                  {ico("timer")}
+                  <span><span className={muted}>Volume horaire :</span> {b.volume ?? b.duration}</span>
+                </li>
+                <li className={row}>
+                  {ico("pin")}
+                  <span><span className={muted}>Lieu :</span> {b.location}</span>
+                </li>
+                <li className={row}>{ico("users")}<span>{b.places}</span></li>
+              </ul>
+              <div className={`mt-0.5 @[540px]:mt-0 ${row}`}>
+                {ico("clock")}
                 <span>
                   <span className={muted}>{b.slotsLabel ?? "Créneaux disponibles (au choix)"} :</span>
                   {b.slots.map((sl) => (
                     <span key={sl} className="block">
-                      <span className="text-amber-600">•</span> {sl}
+                      <span className="text-neutral-400">•</span> {sl}
                     </span>
                   ))}
                 </span>
-              </li>
-            </ul>
+              </div>
+            </div>
 
-            <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-amber-50 px-2 py-1 ring-1 ring-amber-300/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
-              <span className="text-[9px] font-bold uppercase tracking-wide text-neutral-500 sm:text-[10px]">💳 Frais de participation</span>
+            <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-neutral-50 px-2 py-1 ring-1 ring-neutral-200/80 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
+              <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-neutral-500 sm:text-[10px]">
+                <LineIcon name="wallet" className="h-3.5 w-3.5 text-neutral-500" /> Frais de participation
+              </span>
               <span className="whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-lg lg:[@media(max-height:800px)]:text-base">{b.price}</span>
             </div>
 
@@ -292,7 +301,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
               <span className="sr-only">Rechercher un bootcamp</span>
-              <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-neutral-400">🔍</span>
+              <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
+                <LineIcon name="search" className="h-4 w-4" />
+              </span>
               <input
                 type="search"
                 value={query}
@@ -320,12 +331,12 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                       }`}
                     >
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm ring-1 lg:h-6 lg:w-6 lg:text-xs ${
-                          isActive ? "bg-ipmd-red/10 ring-ipmd-red/20" : "bg-white ring-amber-300/60"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 ${
+                          isActive ? "bg-ipmd-red/10 text-ipmd-red ring-ipmd-red/20" : "bg-white text-neutral-500 ring-neutral-200"
                         }`}
                         aria-hidden="true"
                       >
-                        {f.icon}
+                        <LineIcon name={f.icon} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[13px] font-extrabold leading-tight text-ipmd-red lg:whitespace-nowrap lg:text-[12.5px]">{f.label}</span>
@@ -365,8 +376,8 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 lg:[@media(max-height:800px)]:hidden">
                     <h3 className="text-lg font-extrabold text-ipmd-black">
                       {currentFormat.label}
-                      <span className="block text-sm font-semibold text-amber-700 sm:ml-2 sm:inline">
-                        {currentFormat.icon} {currentFormat.certificate}
+                      <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-neutral-600 sm:ml-2 sm:mt-0 sm:inline-flex">
+                        <LineIcon name="graduation" className="h-4 w-4 text-ipmd-red" /> {currentFormat.certificate}
                       </span>
                     </h3>
                     <span className="text-xs font-semibold text-neutral-500">
@@ -376,10 +387,12 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     </span>
                   </div>
                   {formatItems.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{formatItems.map(renderCompactCard)}</div>
+                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 lg:[@media(max-height:800px)]:gap-3">{formatItems.map(renderCompactCard)}</div>
                   ) : (
-                    <div className="rounded-2xl border border-amber-300/70 bg-white p-8 text-center shadow-sm">
-                      <p className="text-3xl" aria-hidden="true">{currentFormat.icon}</p>
+                    <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+                      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ipmd-red/10 text-ipmd-red ring-1 ring-ipmd-red/20">
+                        <LineIcon name={currentFormat.icon} className="h-6 w-6" />
+                      </span>
                       <p className="mt-2 text-xl font-extrabold text-ipmd-red">Prochainement</p>
                       <p className="mx-auto mt-1 max-w-md text-sm text-neutral-700">
                         Les formations du <strong>{currentFormat.label}</strong> menant au{" "}
@@ -445,9 +458,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               {groups && (
                 <Link
                   href={bootcampPath(universeId, selected)}
-                  className="mt-4 inline-flex text-sm font-semibold text-ipmd-red hover:underline"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ipmd-red hover:underline"
                 >
-                  🔗 Ouvrir la page de la formation
+                  <LineIcon name="link" className="h-4 w-4" /> Ouvrir la page de la formation
                 </Link>
               )}
 

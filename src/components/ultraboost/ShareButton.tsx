@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { WaIcon } from "@/components/layout/WhatsAppFloat";
+import { LineIcon } from "./LineIcon";
 
 type Variant = "pill" | "chip" | "outline" | "solid";
 
@@ -68,7 +69,7 @@ export function ShareButton({ path, title, text, variant = "outline", className 
     { label: "WhatsApp", href: `https://wa.me/?text=${enc(`${title} — ${url}`)}`, icon: <WaIcon className="h-5 w-5 text-[#25D366]" /> },
     { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, icon: <FbIcon className="h-5 w-5 text-[#1877F2]" /> },
     { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`, icon: <LiIcon className="h-5 w-5 text-[#0A66C2]" /> },
-    { label: "E-mail", href: `mailto:?subject=${enc(title)}&body=${enc(`${text}\n\n${url}`)}`, icon: <span className="text-lg leading-none">✉️</span> },
+    { label: "E-mail", href: `mailto:?subject=${enc(title)}&body=${enc(`${text}\n\n${url}`)}`, icon: <LineIcon name="mail" className="h-5 w-5 text-ipmd-red" /> },
   ];
 
   const copy = async () => {
@@ -144,7 +145,7 @@ export function ShareButton({ path, title, text, variant = "outline", className 
               <div className="mt-4 grid gap-2">
                 {canNative && (
                   <button type="button" onClick={native} className={`${item} border-ipmd-red bg-ipmd-red text-white hover:bg-ipmd-red-dark`}>
-                    <span className="text-lg leading-none">📱</span> Partager via le téléphone
+                    <LineIcon name="phone" className="h-5 w-5" /> Partager via le téléphone
                   </button>
                 )}
                 <div className="grid grid-cols-2 gap-2">
@@ -170,7 +171,9 @@ export function ShareButton({ path, title, text, variant = "outline", className 
                   onClick={copy}
                   className="shrink-0 rounded-lg bg-ipmd-red px-3 py-2 text-xs font-bold text-white hover:bg-ipmd-red-dark"
                 >
-                  {copied ? "Lien copié ✓" : "🔗 Copier le lien"}
+                  {copied ? "Lien copié ✓" : (
+                    <span className="inline-flex items-center gap-1"><LineIcon name="link" className="h-3.5 w-3.5" /> Copier le lien</span>
+                  )}
                 </button>
               </div>
             </div>

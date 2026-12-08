@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Section } from "@/components/ui/Section";
 import { AssistantAvatar } from "@/components/layout/AssistantAvatar";
 import { WaIcon } from "@/components/layout/WhatsAppFloat";
+import { LineIcon, PANEL_ICONS } from "@/components/ultraboost/LineIcon";
 import { UpcomingBootcampsGrid } from "@/components/ultraboost/UpcomingBootcamps";
 import { AnnualAgenda } from "@/components/sections/AnnualAgenda";
 import { HubSkills } from "@/components/sections/HubSkills";
@@ -168,12 +169,12 @@ export function ExperienceWorkspace({
                 }`}
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base ${
-                    isActive ? "bg-ipmd-red/10" : "bg-ipmd-light"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ${
+                    isActive ? "bg-ipmd-red/10 text-ipmd-red ring-ipmd-red/20" : "bg-white text-neutral-500 ring-neutral-200"
                   }`}
                   aria-hidden="true"
                 >
-                  {p.icon}
+                  {PANEL_ICONS[p.id] ? <LineIcon name={PANEL_ICONS[p.id]} className="h-4 w-4" /> : p.icon}
                 </span>
                 <span className="min-w-0">
                   <span className={`block text-[13px] font-bold leading-tight ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
@@ -205,13 +206,25 @@ export function ExperienceWorkspace({
                         : "border-black/5 bg-ipmd-light hover:bg-white"
                     }`}
                   >
-                    <span
-                      className={`flex shrink-0 items-center justify-center rounded-xl ${wide ? "h-9 w-9 text-lg" : "h-11 w-11 text-xl"} ${
-                        isActive ? "bg-ipmd-red/10" : "bg-white"
-                      }`}
-                    >
-                      {p.icon}
-                    </span>
+                    {wide && PANEL_ICONS[p.id] ? (
+                      // UltraBoost : même pastille que la colonne des formats (icône au trait, monochrome)
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 ${
+                          isActive ? "bg-ipmd-red/10 text-ipmd-red ring-ipmd-red/20" : "bg-white text-neutral-500 ring-neutral-200"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <LineIcon name={PANEL_ICONS[p.id]} className="h-4 w-4" />
+                      </span>
+                    ) : (
+                      <span
+                        className={`flex shrink-0 items-center justify-center rounded-xl ${wide ? "h-9 w-9 text-lg" : "h-11 w-11 text-xl"} ${
+                          isActive ? "bg-ipmd-red/10" : "bg-white"
+                        }`}
+                      >
+                        {p.icon}
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className={`block text-sm font-bold ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
                         {p.label}
@@ -250,7 +263,11 @@ export function ExperienceWorkspace({
               }`}
             >
               {isActive && <span className={`absolute top-0 h-0.5 rounded-full bg-ipmd-red ${contactInBar ? "inset-x-3" : "inset-x-6"}`} />}
-              <span className="text-xl leading-none">{p.icon}</span>
+              {wide && PANEL_ICONS[p.id] ? (
+                <LineIcon name={PANEL_ICONS[p.id]} className="h-5 w-5" />
+              ) : (
+                <span className="text-xl leading-none">{p.icon}</span>
+              )}
               <span>{p.short}</span>
             </button>
           );

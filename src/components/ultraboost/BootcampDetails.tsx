@@ -1,5 +1,6 @@
 import { getCertificate, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 import type { BootcampTheme } from "./bootcamp-theme";
+import { LineIcon, type IconName } from "./LineIcon";
 
 /**
  * Contenu d'une formation, partagé par la fenêtre « Consulter le programme »
@@ -9,10 +10,15 @@ import type { BootcampTheme } from "./bootcamp-theme";
 
 type Props = { b: UpcomingBootcamp; universeId: string; t: BootcampTheme };
 
-function Heading({ t, icon, label }: { t: BootcampTheme; icon: string; label: string }) {
+/** Icône : trait monochrome (thème clair) ou émoji d'origine (thème sombre). */
+function Glyph({ t, emoji, name, className = "h-4 w-4 text-ipmd-red" }: { t: BootcampTheme; emoji: string; name: IconName; className?: string }) {
+  return t.mono ? <LineIcon name={name} className={`inline-block align-[-3px] ${className}`} /> : <>{emoji}</>;
+}
+
+function Heading({ t, icon, name, label }: { t: BootcampTheme; icon: string; name: IconName; label: string }) {
   return (
     <h4 className={`${t.headingMt} text-sm font-bold ${t.heading}`}>
-      <span className={t.headingAccent}>{icon}</span> {label}
+      <span className={t.headingAccent}><Glyph t={t} emoji={icon} name={name} /></span> {label}
     </h4>
   );
 }
@@ -23,17 +29,17 @@ export function BootcampKeyInfo({ b, universeId, t }: Props) {
   return (
     <div className={`space-y-1 text-sm ${t.infoBox}`}>
       {certificate && (
-        <p><span className={t.infoLabel}>🎓 Certification :</span> <span className="font-semibold">{certificate}</span></p>
+        <p><span className={t.infoLabel}><Glyph t={t} emoji="🎓" name="graduation" /> Certification :</span> <span className="font-semibold">{certificate}</span></p>
       )}
-      <p><span className={t.infoLabel}>📅 Date :</span> {b.date}</p>
+      <p><span className={t.infoLabel}><Glyph t={t} emoji="📅" name="calendar" /> Date :</span> {b.date}</p>
       {b.volume ? (
-        <p><span className={t.infoLabel}>⏱️ Volume horaire :</span> {b.volume}</p>
+        <p><span className={t.infoLabel}><Glyph t={t} emoji="⏱️" name="timer" /> Volume horaire :</span> {b.volume}</p>
       ) : b.duration ? (
-        <p><span className={t.infoLabel}>⏱️ Durée totale :</span> {b.duration}</p>
+        <p><span className={t.infoLabel}><Glyph t={t} emoji="⏱️" name="timer" /> Durée totale :</span> {b.duration}</p>
       ) : null}
-      <p><span className={t.infoLabel}>📍 Lieu :</span> {b.location}</p>
-      <p><span className={t.infoLabel}>👥 Places :</span> {b.places}</p>
-      <p><span className={t.infoLabel}>💳 Frais de participation :</span> <span className={t.modalPrice}>{b.price}</span></p>
+      <p><span className={t.infoLabel}><Glyph t={t} emoji="📍" name="pin" /> Lieu :</span> {b.location}</p>
+      <p><span className={t.infoLabel}><Glyph t={t} emoji="👥" name="users" /> Places :</span> {b.places}</p>
+      <p><span className={t.infoLabel}><Glyph t={t} emoji="💳" name="wallet" /> Frais de participation :</span> <span className={t.modalPrice}>{b.price}</span></p>
     </div>
   );
 }
@@ -44,7 +50,7 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
     <>
       {!hideSlots && (
         <>
-          <Heading t={t} icon="⏰" label={b.slotsLabel ?? "Créneaux disponibles (au choix)"} />
+          <Heading t={t} icon="⏰" name="clock" label={b.slotsLabel ?? "Créneaux disponibles (au choix)"} />
           <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
             {b.slots.map((s) => (
               <li key={s} className="flex gap-2"><span className={t.check}>{t.slotMark}</span>{s}</li>
@@ -56,14 +62,14 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
 
       {b.generalObjective && (
         <>
-          <Heading t={t} icon="🎯" label="Objectif général" />
+          <Heading t={t} icon="🎯" label="Objectif général" name="target" />
           <p className={`mt-1 text-sm leading-relaxed ${t.body}`}>{b.generalObjective}</p>
         </>
       )}
 
       {b.objectives ? (
         <>
-          <Heading t={t} icon="✅" label="Objectifs spécifiques" />
+          <Heading t={t} icon="✅" name="check" label="Objectifs spécifiques" />
           <p className={`mt-1 text-xs ${t.small}`}>À l&apos;issue du bootcamp, les participants seront capables de :</p>
           <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
             {b.objectives.map((o) => (
@@ -73,7 +79,7 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
         </>
       ) : (
         <>
-          <Heading t={t} icon="🎯" label="Objectifs" />
+          <Heading t={t} icon="🎯" label="Objectifs" name="target" />
           <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
             <li className="flex gap-2"><span className={t.check}>•</span>Une pédagogie 80 % pratique, orientée résultats concrets et immédiatement applicables.</li>
             <li className="flex gap-2"><span className={t.check}>•</span>Des mises en situation et livrables sur des cas réels, encadrés par des experts.</li>
@@ -84,7 +90,7 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
 
       {b.modules && (
         <>
-          <Heading t={t} icon="📚" label="Programme du bootcamp" />
+          <Heading t={t} icon="📚" name="book" label="Programme du bootcamp" />
           {b.pedagogy && (
             <p className={`mt-1 text-xs ${t.small}`}>
               Approche pédagogique : <span className={t.pedagogy}>{b.pedagogy}</span>

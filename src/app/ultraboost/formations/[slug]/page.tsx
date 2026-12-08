@@ -13,6 +13,7 @@ import {
 import { THEMES } from "@/components/ultraboost/bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref } from "@/components/ultraboost/BootcampDetails";
 import { ShareButton } from "@/components/ultraboost/ShareButton";
+import { LineIcon } from "@/components/ultraboost/LineIcon";
 
 /**
  * Page publique d'une formation UltraBoost : /ultraboost/formations/<slug>.
@@ -152,14 +153,14 @@ export default async function BootcampPage({ params }: Params) {
           {/* Intitulé, certificat, infos clés, boutons */}
           <div>
             {format && (
-              <p className="text-sm font-extrabold text-ipmd-red">
-                {format.icon} {format.label}
+              <p className="flex items-center gap-1.5 text-sm font-extrabold text-ipmd-red">
+                <LineIcon name={format.icon} className="h-4 w-4" /> {format.label}
               </p>
             )}
             <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight text-ipmd-red sm:text-4xl">{b.title}</h1>
             {certificate && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-800 ring-1 ring-amber-300/70">
-                🎓 {certificate}
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neutral-50 px-3 py-1 text-sm font-bold text-neutral-800 ring-1 ring-neutral-200">
+                <LineIcon name="graduation" className="h-4 w-4 text-ipmd-red" /> {certificate}
               </p>
             )}
             <p className="mt-4 text-[15px] leading-relaxed text-neutral-700">{b.description}</p>
@@ -170,11 +171,12 @@ export default async function BootcampPage({ params }: Params) {
 
             <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-sm ring-1 ring-neutral-200/80">
               <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
-                ⏰ {b.slotsLabel ?? "Créneaux disponibles (au choix)"}
+                <LineIcon name="clock" className="mr-1 inline-block h-3.5 w-3.5 align-[-2px] text-ipmd-red" />
+                {b.slotsLabel ?? "Créneaux disponibles (au choix)"}
               </p>
               <ul className="mt-1 space-y-0.5 font-semibold text-neutral-900">
                 {b.slots.map((s) => (
-                  <li key={s}><span className="text-amber-600">•</span> {s}</li>
+                  <li key={s}><span className="text-neutral-400">•</span> {s}</li>
                 ))}
               </ul>
               {b.slotsNote && <p className="mt-1 text-xs text-neutral-500">{b.slotsNote}</p>}

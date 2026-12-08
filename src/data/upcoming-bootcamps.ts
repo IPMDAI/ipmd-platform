@@ -6,6 +6,8 @@
  * 👉 Pour gérer l'agenda : modifier les tableaux ci-dessous (dates, places, frais, créneaux).
  *    Image optionnelle : déposer dans public/prochains/ et mettre le chemin.
  */
+import type { IconName } from "@/components/ultraboost/LineIcon";
+
 export type UpcomingBootcamp = {
   id: string;
   /**
@@ -73,8 +75,8 @@ export type BootcampFormat = {
   short: string;
   /** Certification délivrée (ex. « Certificat professionnel »). */
   certificate: string;
-  /** Icône du format / de la certification. */
-  icon: string;
+  /** Icône monochrome du format (voir LineIcon). */
+  icon: IconName;
 };
 
 /** Univers dont les sessions sont classées par format de durée. */
@@ -82,12 +84,12 @@ const UPCOMING_GROUPS: Record<string, { label: string; formats: BootcampFormat[]
   ultraboost: {
     label: "Prochains Bootcamps 2027",
     formats: [
-      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h", certificate: "Microcertificat professionnel", icon: "⚡" },
-      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois", certificate: "Certificat professionnel", icon: "📜" },
-      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois", certificate: "Certificat professionnel métier (Reconversion)", icon: "🔄" },
-      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois", certificate: "Certificat de compétences professionnelles", icon: "🧩" },
+      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h", certificate: "Microcertificat professionnel", icon: "zap" },
+      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois", certificate: "Certificat professionnel", icon: "file" },
+      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois", certificate: "Certificat professionnel métier (Reconversion)", icon: "refresh" },
+      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois", certificate: "Certificat de compétences professionnelles", icon: "layers" },
       // Formations à définir : la catégorie affiche « Prochainement ».
-      { id: "280h-10mois", label: "Bootcamp 280 h · 10 mois", short: "280 h · 10 mois", certificate: "Certificat supérieur d'expertise professionnelle", icon: "🏆" },
+      { id: "280h-10mois", label: "Bootcamp 280 h · 10 mois", short: "280 h · 10 mois", certificate: "Certificat supérieur d'expertise professionnelle", icon: "award" },
     ],
   },
 };
