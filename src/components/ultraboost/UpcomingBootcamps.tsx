@@ -220,19 +220,11 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               )}
               {/* Texte complet sur la page de la formation et dans « Consulter le programme ». */}
               <p
-                className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-neutral-600 max-sm:hidden @[540px]:line-clamp-4 lg:[@media(max-height:920px)]:hidden"
+                className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-neutral-600 max-sm:hidden @[540px]:line-clamp-5 lg:[@media(max-height:920px)]:hidden"
                 title={b.description}
               >
                 {b.description}
               </p>
-              <div className="mt-2">
-                <ShareButton
-                  path={bootcampPath(universeId, b)}
-                  title={b.title}
-                  text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
-                  variant="chip"
-                />
-              </div>
             </div>
           </div>
 
@@ -284,8 +276,17 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 href={inscriptionHref(b)}
                 className="flex-1 whitespace-nowrap rounded-full border border-ipmd-red bg-ipmd-red px-1 py-1.5 text-center text-[11.5px] font-bold sm:px-3 sm:text-[13px] lg:min-w-[9rem] lg:[@media(max-height:800px)]:py-1 text-white shadow-sm transition-colors hover:bg-ipmd-red-dark"
               >
-                Demande d&apos;inscription<span className="max-sm:hidden"> →</span>
+                Demande d&apos;inscription<span className="max-sm:hidden lg:@max-[480px]:hidden"> →</span>
               </Link>
+              {/* Partager : en fin de ligne (icône seule sur les cartes étroites d'ordinateur) */}
+              <ShareButton
+                path={bootcampPath(universeId, b)}
+                title={b.title}
+                text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
+                variant="row"
+                className="lg:shrink-0 lg:[@media(max-height:800px)]:py-1"
+                labelClassName="lg:@max-[480px]:hidden"
+              />
             </div>
           </div>
         </div>

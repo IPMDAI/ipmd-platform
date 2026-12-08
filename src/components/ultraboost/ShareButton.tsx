@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { WaIcon } from "@/components/layout/WhatsAppFloat";
 import { LineIcon } from "./LineIcon";
 
-type Variant = "pill" | "chip" | "outline" | "solid";
+type Variant = "pill" | "chip" | "row" | "outline" | "solid";
 
 interface ShareButtonProps {
   /** Chemin public de la page (ex. /ultraboost/formations/…) : l'URL complète est calculée. */
@@ -15,6 +15,8 @@ interface ShareButtonProps {
   text: string;
   variant?: Variant;
   className?: string;
+  /** Classes du libellé « Partager » (ex. masqué sur les cartes étroites : icône seule). */
+  labelClassName?: string;
 }
 
 const BTN: Record<Variant, string> = {
@@ -22,6 +24,8 @@ const BTN: Record<Variant, string> = {
   pill: "rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-ipmd-red shadow-sm ring-1 ring-ipmd-red/20 hover:bg-white sm:text-[11px]",
   // Petit bouton discret à côté de l'intitulé d'une carte.
   chip: "rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:border-ipmd-red hover:text-ipmd-red",
+  // Sur la ligne des boutons d'une carte (même hauteur que « Consulter le programme »).
+  row: "rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-neutral-700 hover:border-ipmd-red hover:text-ipmd-red sm:text-[13px]",
   outline: "rounded-full border border-neutral-300 bg-white px-5 py-3 text-sm font-semibold text-neutral-800 hover:border-ipmd-red hover:text-ipmd-red",
   solid: "rounded-full border border-ipmd-red bg-white px-5 py-3 text-sm font-semibold text-ipmd-red hover:bg-ipmd-red/5",
 };
@@ -46,7 +50,7 @@ function LiIcon({ className }: { className?: string }) {
  * Bouton « Partager » d'une formation : WhatsApp, Facebook, LinkedIn, e-mail,
  * copie du lien et, sur téléphone, le partage natif de l'appareil.
  */
-export function ShareButton({ path, title, text, variant = "outline", className = "" }: ShareButtonProps) {
+export function ShareButton({ path, title, text, variant = "outline", className = "", labelClassName = "" }: ShareButtonProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState(path);
@@ -105,13 +109,15 @@ export function ShareButton({ path, title, text, variant = "outline", className 
           setOpen(true);
         }}
         aria-haspopup="dialog"
+        aria-label="Partager"
+        title="Partager"
         className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${BTN[variant]} ${className}`}
       >
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
           <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
         </svg>
-        Partager
+        <span className={labelClassName}>Partager</span>
       </button>
 
       {open &&
