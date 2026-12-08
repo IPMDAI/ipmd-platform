@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { getUpcoming, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 
 const META = (label: string, value: string, icon: string, extra?: string) => ({ label, value, icon, extra });
 
@@ -145,7 +145,24 @@ export function UpcomingBootcamps({ universeId }: { universeId: string }) {
 export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
   const list = getUpcoming(universeId);
   const [selected, setSelected] = useState<UpcomingBootcamp | null>(null);
+  const groups = getUpcomingGroups(universeId);
+  const [formatId, setFormatId] = useState(groups?.formats[0]?.id ?? "");
+  const [query, setQuery] = useState("");
   if (list.length === 0) return null;
+
+  // Classement par format (2e colonne) et recherche (sans accents ni majuscules).
+  const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = norm(query.trim());
+  const currentFormat = groups?.formats.find((f) => f.id === formatId) ?? groups?.formats[0];
+  const formatItems = currentFormat ? list.filter((b) => b.format === currentFormat.id) : [];
+  const searchGroups = groups && q
+    ? groups.formats
+        .map((format) => ({
+          format,
+          items: list.filter((b) => b.format === format.id && norm(`${b.title} ${b.description} ${b.date}`).includes(q)),
+        }))
+        .filter((g) => g.items.length > 0)
+    : [];
 
   const isLight = universeId === "ultraboost";
   const t = isLight ? THEMES.light : THEMES.dark;
@@ -163,114 +180,210 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
     </h4>
   );
 
+  const renderCard = (b: UpcomingBootcamp) => {
+    const luxe = b.variant === "luxe";
+    return (
+      <article
+        key={b.id}
+        className={`flex flex-col overflow-hidden rounded-3xl ${t.card} ${luxe ? t.cardLuxe : ""}`}
+      >
+        {/* Bandeau image / dégradé */}
+        <div
+          className={`relative flex ${t.bandH} items-end bg-gradient-to-br p-4 ${luxe ? t.bandLuxe : t.band}`}
+        >
+          {b.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={b.image} alt={b.title} className={`absolute inset-0 h-full w-full object-cover ${t.img}`} />
+          )}
+          <div className="relative flex flex-wrap gap-2">
+            <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ipmd-black shadow-sm">
+              {b.badge}
+            </span>
+            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${t.pill2}`}>
+              80 % de pratique
+            </span>
+          </div>
+        </div>
+        {t.goldLine && <div className={t.goldLine} aria-hidden="true" />}
+
+        <div className={`flex flex-1 flex-col ${t.bodyPad}`}>
+          <h3 className={`text-lg font-extrabold leading-snug ${t.title}`}>{b.title}</h3>
+          {b.subtitle && (
+            <p className={`mt-0.5 text-[11px] font-bold uppercase tracking-wide ${t.subtitle}`}>{b.subtitle}</p>
+          )}
+          <p className={`mt-2 text-sm leading-relaxed ${t.desc}`}>{b.description}</p>
+
+          {b.highlights && (
+            <p className={`mt-3 text-sm font-semibold ${t.highlight}`}>{b.highlights.join("  ·  ")}</p>
+          )}
+          {b.audience && <p className={`mt-1 text-xs ${t.audience}`}>🔒 {b.audience}</p>}
+
+          {/* Infos pratiques + boutons, calés en bas pour aligner les cartes d'une même rangée */}
+          <div className={t.infoWrap}>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              {(isLight
+                ? [
+                    META("Date", b.date, "📅"),
+                    ...(b.volume ? [META("Volume horaire", b.volume, "⏱️")] : []),
+                    META("Places limitées", b.places, "👥"),
+                    META("Lieu", b.location, "📍"),
+                    META("Frais de participation", b.price, "💳"),
+                  ]
+                : [
+                    META("Date", b.date, "📅", b.duration),
+                    META("Places limitées", b.places, "👥"),
+                    META("Lieu", b.location, "📍"),
+                    META("Frais de participation", b.price, "💳"),
+                  ]
+              ).map((m, _i, arr) => {
+                const isPrice = m.label === "Frais de participation";
+                // En version claire (5 encadrés), « Places » occupe toute la largeur.
+                const wide = arr.length === 5 && m.label === "Places limitées";
+                return (
+                  <div key={m.label} className={`rounded-xl p-3 ${wide ? "col-span-2" : ""} ${isPrice ? t.tilePrice : t.tile}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>{m.icon} {m.label}</p>
+                    <p className={`mt-0.5 ${isPrice ? t.priceValue : `font-semibold ${t.tileValue}`}`}>{m.value}</p>
+                    {m.extra && <p className={`mt-1 text-xs font-semibold ${t.extra}`}>⏱️ {m.extra}</p>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {t.divider && <div className={t.divider} aria-hidden="true" />}
+
+            {/* Créneaux / horaires */}
+            <div className={`${t.slotsMt} rounded-xl p-3 ${t.tile}`}>
+              <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ {b.slotsLabel ?? "Créneaux disponibles (au choix)"}</p>
+              <div className={`mt-1 text-sm ${t.slotsList}`}>
+                {b.slots.map((s) => (
+                  <span key={s} className={`font-semibold ${t.check}`}>{t.slotMark} <span className={t.slotText}>{s}</span></span>
+                ))}
+              </div>
+              {b.slotsNote && <p className={`mt-1 text-[11px] ${t.note}`}>{b.slotsNote}</p>}
+            </div>
+
+            {t.divider && <div className={t.divider} aria-hidden="true" />}
+
+            <div className={t.btnRow}>
+              <button
+                type="button"
+                onClick={() => setSelected(b)}
+                className={`rounded-full text-sm font-semibold transition-colors ${t.btnSize} ${t.btnSecondary}`}
+              >
+                Consulter le programme
+              </button>
+              <Link
+                href={inscriptionHref(b)}
+                className={`rounded-full text-sm font-bold transition-colors ${t.btnSize} ${t.btnPrimary}`}
+              >
+                Demande d&apos;inscription →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-2">
-        {list.map((b) => {
-          const luxe = b.variant === "luxe";
-          return (
-            <article
-              key={b.id}
-              className={`flex flex-col overflow-hidden rounded-3xl ${t.card} ${luxe ? t.cardLuxe : ""}`}
-            >
-              {/* Bandeau image / dégradé */}
-              <div
-                className={`relative flex ${t.bandH} items-end bg-gradient-to-br p-4 ${luxe ? t.bandLuxe : t.band}`}
-              >
-                {b.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.image} alt={b.title} className={`absolute inset-0 h-full w-full object-cover ${t.img}`} />
-                )}
-                <div className="relative flex flex-wrap gap-2">
-                  <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ipmd-black shadow-sm">
-                    {b.badge}
-                  </span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${t.pill2}`}>
-                    80 % de pratique
-                  </span>
-                </div>
-              </div>
-              {t.goldLine && <div className={t.goldLine} aria-hidden="true" />}
-
-              <div className={`flex flex-1 flex-col ${t.bodyPad}`}>
-                <h3 className={`text-lg font-extrabold leading-snug ${t.title}`}>{b.title}</h3>
-                {b.subtitle && (
-                  <p className={`mt-0.5 text-[11px] font-bold uppercase tracking-wide ${t.subtitle}`}>{b.subtitle}</p>
-                )}
-                <p className={`mt-2 text-sm leading-relaxed ${t.desc}`}>{b.description}</p>
-
-                {b.highlights && (
-                  <p className={`mt-3 text-sm font-semibold ${t.highlight}`}>{b.highlights.join("  ·  ")}</p>
-                )}
-                {b.audience && <p className={`mt-1 text-xs ${t.audience}`}>🔒 {b.audience}</p>}
-
-                {/* Infos pratiques + boutons, calés en bas pour aligner les cartes d'une même rangée */}
-                <div className={t.infoWrap}>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    {(isLight
-                      ? [
-                          META("Date", b.date, "📅"),
-                          ...(b.volume ? [META("Volume horaire", b.volume, "⏱️")] : []),
-                          META("Places limitées", b.places, "👥"),
-                          META("Lieu", b.location, "📍"),
-                          META("Frais de participation", b.price, "💳"),
-                        ]
-                      : [
-                          META("Date", b.date, "📅", b.duration),
-                          META("Places limitées", b.places, "👥"),
-                          META("Lieu", b.location, "📍"),
-                          META("Frais de participation", b.price, "💳"),
-                        ]
-                    ).map((m, _i, arr) => {
-                      const isPrice = m.label === "Frais de participation";
-                      // En version claire (5 encadrés), « Places » occupe toute la largeur.
-                      const wide = arr.length === 5 && m.label === "Places limitées";
-                      return (
-                        <div key={m.label} className={`rounded-xl p-3 ${wide ? "col-span-2" : ""} ${isPrice ? t.tilePrice : t.tile}`}>
-                          <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>{m.icon} {m.label}</p>
-                          <p className={`mt-0.5 ${isPrice ? t.priceValue : `font-semibold ${t.tileValue}`}`}>{m.value}</p>
-                          {m.extra && <p className={`mt-1 text-xs font-semibold ${t.extra}`}>⏱️ {m.extra}</p>}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {t.divider && <div className={t.divider} aria-hidden="true" />}
-
-                  {/* Créneaux / horaires */}
-                  <div className={`${t.slotsMt} rounded-xl p-3 ${t.tile}`}>
-                    <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ {b.slotsLabel ?? "Créneaux disponibles (au choix)"}</p>
-                    <div className={`mt-1 text-sm ${t.slotsList}`}>
-                      {b.slots.map((s) => (
-                        <span key={s} className={`font-semibold ${t.check}`}>{t.slotMark} <span className={t.slotText}>{s}</span></span>
-                      ))}
-                    </div>
-                    {b.slotsNote && <p className={`mt-1 text-[11px] ${t.note}`}>{b.slotsNote}</p>}
-                  </div>
-
-                  {t.divider && <div className={t.divider} aria-hidden="true" />}
-
-                  <div className={t.btnRow}>
+      {groups ? (
+        <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-6">
+          {/* Colonne des formats (2e colonne) + recherche */}
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <label className="relative block">
+              <span className="sr-only">Rechercher un bootcamp</span>
+              <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-neutral-400">🔍</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Rechercher un bootcamp…"
+                className="w-full rounded-full border border-neutral-200 bg-white py-2.5 pl-10 pr-4 text-sm text-neutral-800 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-ipmd-red/50 focus:ring-2 focus:ring-ipmd-red/15"
+              />
+            </label>
+            <ul className="mt-3 grid grid-cols-2 gap-2 lg:flex lg:flex-col">
+              {groups.formats.map((f) => {
+                const isActive = !q && f.id === currentFormat?.id;
+                const count = list.filter((b) => b.format === f.id).length;
+                return (
+                  <li key={f.id}>
                     <button
                       type="button"
-                      onClick={() => setSelected(b)}
-                      className={`rounded-full text-sm font-semibold transition-colors ${t.btnSize} ${t.btnSecondary}`}
+                      onClick={() => {
+                        setFormatId(f.id);
+                        setQuery("");
+                      }}
+                      aria-current={isActive}
+                      className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors lg:px-4 lg:py-3 ${
+                        isActive ? "border-ipmd-red/30 bg-white shadow-sm" : "border-black/5 bg-ipmd-light hover:bg-white"
+                      }`}
                     >
-                      Consulter le programme
+                      <span
+                        className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base lg:flex ${
+                          isActive ? "bg-ipmd-red/10" : "bg-white"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        ⏱️
+                      </span>
+                      <span className="min-w-0">
+                        <span className={`block whitespace-nowrap text-sm font-bold ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
+                          <span className="lg:hidden">{f.short}</span>
+                          <span className="hidden lg:inline">{f.label}</span>
+                        </span>
+                        <span className="block text-xs text-black/50">
+                          {count} session{count > 1 ? "s" : ""}
+                        </span>
+                      </span>
                     </button>
-                    <Link
-                      href={inscriptionHref(b)}
-                      className={`rounded-full text-sm font-bold transition-colors ${t.btnSize} ${t.btnPrimary}`}
-                    >
-                      Demande d&apos;inscription →
-                    </Link>
-                  </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+
+          {/* Cartes du format choisi (3e colonne) ou résultats de recherche */}
+          <div className="mt-6 min-w-0 lg:mt-0">
+            {q ? (
+              searchGroups.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
+                  Aucun bootcamp ne correspond à « {query.trim()} ».
+                </p>
+              ) : (
+                <div className="space-y-8">
+                  {searchGroups.map(({ format, items }) => (
+                    <section key={format.id}>
+                      <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-neutral-500">{format.label}</h3>
+                      <div className="grid gap-6">{items.map(renderCard)}</div>
+                    </section>
+                  ))}
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+              )
+            ) : (
+              currentFormat && (
+                <>
+                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-lg font-extrabold text-ipmd-black">{currentFormat.label}</h3>
+                    <span className="text-xs font-semibold text-neutral-500">
+                      {formatItems.length} session{formatItems.length > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  {formatItems.length > 0 ? (
+                    <div className="grid gap-6">{formatItems.map(renderCard)}</div>
+                  ) : (
+                    <p className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
+                      Sessions bientôt annoncées.
+                    </p>
+                  )}
+                </>
+              )
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">{list.map(renderCard)}</div>
+      )}
 
       {/* Modal Programme */}
       {selected && (

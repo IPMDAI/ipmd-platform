@@ -43,6 +43,24 @@ export type UpcomingBootcamp = {
   modules?: string[];
   /** Variante visuelle (premium = doré, luxe = Silver Masters). */
   variant?: "premium" | "luxe";
+  /** Format de bootcamp (id de BootcampFormat) quand l'univers classe ses sessions par format. */
+  format?: string;
+};
+
+/** Format de bootcamp (durée) : 2e colonne de la rubrique « Prochains Bootcamps ». */
+export type BootcampFormat = { id: string; label: string; short: string };
+
+/** Univers dont les sessions sont classées par format de durée. */
+const UPCOMING_GROUPS: Record<string, { label: string; formats: BootcampFormat[] }> = {
+  ultraboost: {
+    label: "Prochains Bootcamps 2027",
+    formats: [
+      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h" },
+      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois" },
+      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois" },
+      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois" },
+    ],
+  },
 };
 
 /**
@@ -60,6 +78,7 @@ const ULTRABOOST_COMMON = {
   slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
   slotsNote: "Choisissez la session qui vous convient.",
   variant: "premium",
+  format: "2-15h",
 } satisfies Partial<UpcomingBootcamp>;
 
 /** Sessions à venir par univers (clé = id d'univers). */
@@ -388,6 +407,26 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     },
   ],
 };
+
+/**
+ * 🚧 PROVISOIRE — les formats 30 h, 90 h et 180 h reprennent pour l'instant une copie
+ * des quatre bootcamps 15 h, en attendant les vraies formations (à remplacer ici).
+ * Les copies n'apparaissent pas dans l'agenda annuel (pas d'agendaMonth).
+ */
+{
+  const base = UPCOMING_BY_UNIVERSE.ultraboost;
+  for (const format of ["30h-1mois", "90h-3mois", "180h-6mois"]) {
+    UPCOMING_BY_UNIVERSE.ultraboost = [
+      ...UPCOMING_BY_UNIVERSE.ultraboost,
+      ...base.map((b) => ({ ...b, id: `${b.id}--${format}`, format, agendaMonth: undefined })),
+    ];
+  }
+}
+
+/** Classement par format de l'univers (undefined si l'univers n'en a pas). */
+export function getUpcomingGroups(universeId: string) {
+  return UPCOMING_GROUPS[universeId];
+}
 
 /** Renvoie les sessions à venir d'un univers (vide si aucune). */
 export function getUpcoming(universeId: string): UpcomingBootcamp[] {

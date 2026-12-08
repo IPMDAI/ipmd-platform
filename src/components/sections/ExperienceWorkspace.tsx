@@ -7,7 +7,7 @@ import { AnnualAgenda } from "@/components/sections/AnnualAgenda";
 import { HubSkills } from "@/components/sections/HubSkills";
 import { Webinaires } from "@/components/sections/Webinaires";
 import { FeedBoard } from "@/components/sections/FeedBoard";
-import { getUpcoming } from "@/data/upcoming-bootcamps";
+import { getUpcoming, getUpcomingGroups } from "@/data/upcoming-bootcamps";
 import { getAgenda } from "@/data/agenda";
 import { getHubSkills } from "@/data/hubskills";
 import { getWebinaires } from "@/data/webinaires";
@@ -37,13 +37,16 @@ export function ExperienceWorkspace({
   const panels: Panel[] = [];
 
   const upcoming = getUpcoming(universeId);
+  const upcomingGroups = getUpcomingGroups(universeId);
   if (upcoming.length > 0) {
     panels.push({
       id: "prochains",
       icon: "📅",
-      label: "Prochains bootcamps",
+      label: upcomingGroups?.label ?? "Prochains bootcamps",
       short: "Bootcamps",
-      sublabel: `${upcoming.length} session${upcoming.length > 1 ? "s" : ""} à venir`,
+      sublabel: upcomingGroups
+        ? `${upcomingGroups.formats.length} formats de bootcamp`
+        : `${upcoming.length} session${upcoming.length > 1 ? "s" : ""} à venir`,
       render: () => <UpcomingBootcampsGrid universeId={universeId} />,
     });
   }
