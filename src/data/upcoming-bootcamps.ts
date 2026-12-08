@@ -25,6 +25,14 @@ export type UpcomingBootcamp = {
   slots: string[];
   slotsNote?: string;
   image?: string;
+  /** Objectif général (affiché dans « Consulter le programme »). */
+  generalObjective?: string;
+  /** Objectifs spécifiques : « À l'issue du bootcamp, les participants seront capables de… ». */
+  objectives?: string[];
+  /** Approche pédagogique (ex. « 80 % de pratique et 20 % de théorie »). */
+  pedagogy?: string;
+  /** Modules du programme, dans l'ordre. */
+  modules?: string[];
   /** Variante visuelle (premium = doré, luxe = Silver Masters). */
   variant?: "premium" | "luxe";
 };
@@ -33,13 +41,34 @@ export type UpcomingBootcamp = {
 export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   ultraboost: [
     {
-      id: "ia-chatgpt-juin-2026",
+      id: "ia-quotidien-janv-2027",
       image: "/carousel-ia/1.png",
-      title: "Intelligence Artificielle & ChatGPT",
+      title: "L'Intelligence Artificielle au quotidien",
+      subtitle: "IA & ChatGPT · Outils digitaux · Automatisation",
       badge: "Bootcamp Premium à Abidjan",
       description:
-        "Bootcamp 80 % pratique pour utiliser efficacement l'Intelligence Artificielle et ChatGPT : automatiser des tâches, améliorer votre productivité, créer du contenu professionnel et optimiser vos activités.",
-      date: "9 au 12 juin 2026",
+        "Bootcamp 80 % pratique pour maîtriser les outils digitaux et d'intelligence artificielle (dont ChatGPT) dans vos activités professionnelles et personnelles : gagner en productivité, en autonomie et en performance au quotidien.",
+      generalObjective:
+        "Acquérir les connaissances et les compétences pratiques nécessaires à l'utilisation efficace des outils digitaux et d'intelligence artificielle dans les activités professionnelles et personnelles, afin d'améliorer sa productivité, son autonomie et ses performances au quotidien.",
+      objectives: [
+        "Comprendre les écosystèmes du digital et de l'intelligence artificielle.",
+        "Identifier et maîtriser les outils digitaux et d'intelligence artificielle essentiels.",
+        "Intégrer l'intelligence artificielle dans leurs activités personnelles et professionnelles.",
+        "Optimiser leur organisation, leur créativité et leur productivité.",
+        "Automatiser les tâches répétitives et chronophages.",
+        "Utiliser l'intelligence artificielle de manière responsable et sécurisée.",
+      ],
+      pedagogy: "80 % de pratique et 20 % de théorie",
+      modules: [
+        "Écosystème digital",
+        "Outils digitaux essentiels",
+        "Écosystème de l'intelligence artificielle",
+        "Outils d'intelligence artificielle appliqués aux activités personnelles",
+        "Outils d'intelligence artificielle appliqués aux activités professionnelles",
+        "Automatisation des tâches",
+        "Sécurité, confidentialité et usage responsable de l'intelligence artificielle",
+      ],
+      date: "18 au 22 janvier 2027",
       places: "Limité à 15 participants",
       location: "UltraBoost à Abidjan",
       price: "150 000 FCFA",

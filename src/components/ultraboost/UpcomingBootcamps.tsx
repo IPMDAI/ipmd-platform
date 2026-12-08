@@ -185,12 +185,52 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
             </ul>
             {selected.slotsNote && <p className="mt-1 text-[11px] text-white/45">{selected.slotsNote}</p>}
 
-            <h4 className="mt-4 text-sm font-bold text-amber-300">🎯 Objectifs</h4>
-            <ul className="mt-1 space-y-1 text-sm text-white/70">
-              <li className="flex gap-2"><span className="text-amber-300">•</span>Une pédagogie 80 % pratique, orientée résultats concrets et immédiatement applicables.</li>
-              <li className="flex gap-2"><span className="text-amber-300">•</span>Des mises en situation et livrables sur des cas réels, encadrés par des experts.</li>
-              <li className="flex gap-2"><span className="text-amber-300">•</span>Un plan d&apos;action personnalisé pour déployer les acquis dans votre activité.</li>
-            </ul>
+            {selected.generalObjective && (
+              <>
+                <h4 className="mt-4 text-sm font-bold text-amber-300">🎯 Objectif général</h4>
+                <p className="mt-1 text-sm leading-relaxed text-white/70">{selected.generalObjective}</p>
+              </>
+            )}
+
+            {selected.objectives ? (
+              <>
+                <h4 className="mt-4 text-sm font-bold text-amber-300">✅ Objectifs spécifiques</h4>
+                <p className="mt-1 text-xs text-white/50">À l&apos;issue du bootcamp, les participants seront capables de :</p>
+                <ul className="mt-1 space-y-1 text-sm text-white/70">
+                  {selected.objectives.map((o) => (
+                    <li key={o} className="flex gap-2"><span className="text-amber-300">•</span>{o}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <h4 className="mt-4 text-sm font-bold text-amber-300">🎯 Objectifs</h4>
+                <ul className="mt-1 space-y-1 text-sm text-white/70">
+                  <li className="flex gap-2"><span className="text-amber-300">•</span>Une pédagogie 80 % pratique, orientée résultats concrets et immédiatement applicables.</li>
+                  <li className="flex gap-2"><span className="text-amber-300">•</span>Des mises en situation et livrables sur des cas réels, encadrés par des experts.</li>
+                  <li className="flex gap-2"><span className="text-amber-300">•</span>Un plan d&apos;action personnalisé pour déployer les acquis dans votre activité.</li>
+                </ul>
+              </>
+            )}
+
+            {selected.modules && (
+              <>
+                <h4 className="mt-4 text-sm font-bold text-amber-300">📚 Programme du bootcamp</h4>
+                {selected.pedagogy && (
+                  <p className="mt-1 text-xs text-white/50">
+                    Approche pédagogique : <span className="font-semibold text-amber-200">{selected.pedagogy}</span>
+                  </p>
+                )}
+                <ol className="mt-2 space-y-1.5 text-sm text-white/75">
+                  {selected.modules.map((m, i) => (
+                    <li key={m} className="flex gap-3 rounded-lg bg-white/5 px-3 py-2 ring-1 ring-white/10">
+                      <span className="shrink-0 font-bold text-amber-300">Module {String(i + 1).padStart(2, "0")}</span>
+                      <span>{m}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
 
             <p className="mt-4 text-[11px] text-white/45">
               Places fixes et limitées. La session peut être reportée si le nombre minimum de participants n&apos;est pas atteint.
