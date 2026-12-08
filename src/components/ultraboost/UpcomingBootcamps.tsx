@@ -288,7 +288,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
   return (
     <>
       {groups ? (
-        <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-6">
+        <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-6 xl:grid-cols-[270px_1fr]">
           {/* Colonne des formats (2e colonne) + recherche */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
