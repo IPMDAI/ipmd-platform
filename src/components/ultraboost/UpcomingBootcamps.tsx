@@ -3,118 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { getCertificate, getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { THEMES } from "./bootcamp-theme";
+import { BootcampKeyInfo, BootcampProgramme, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
+import { ShareButton } from "./ShareButton";
 
 const META = (label: string, value: string, icon: string, extra?: string) => ({ label, value, icon, extra });
 
-/**
- * Deux habillages : « light » (fond blanc, rouge IPMD + touches dorées) réservé
- * aux bootcamps UltraBoost ; « dark » (fond noir d'origine) pour les autres univers.
- */
-const THEMES = {
-  light: {
-    card: "bg-white text-neutral-800 border border-neutral-200/80 shadow-[0_6px_24px_-8px_rgba(0,0,0,0.12)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.18)] transition-shadow",
-    cardLuxe: "",
-    band: "bg-amber-50",
-    bandLuxe: "bg-amber-50",
-    img: "opacity-100",
-    goldLine: "h-[3px] bg-amber-400",
-    pill2: "bg-white/90 text-ipmd-red shadow-sm",
-    title: "text-ipmd-red",
-    subtitle: "text-amber-700",
-    desc: "text-neutral-700",
-    highlight: "text-amber-700",
-    audience: "text-neutral-500",
-    tile: "bg-neutral-50 ring-1 ring-neutral-200/80",
-    tilePrice: "bg-amber-50 ring-1 ring-amber-300/70",
-    tileLabel: "text-neutral-500",
-    tileValue: "text-neutral-900",
-    priceValue: "whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-xl",
-    extra: "text-amber-700",
-    check: "text-amber-600",
-    slotText: "text-neutral-800",
-    note: "text-neutral-500",
-    btnSecondary: "bg-white text-ipmd-red border border-ipmd-red hover:bg-ipmd-red/5",
-    btnPrimary: "bg-ipmd-red text-white border border-ipmd-red shadow-sm hover:bg-ipmd-red-dark",
-    // Fenêtre « Consulter le programme »
-    overlay: "bg-neutral-900/50 backdrop-blur-sm",
-    modal: "bg-white text-neutral-800 border border-neutral-200 shadow-2xl",
-    close: "text-neutral-500 hover:bg-neutral-100",
-    modalDesc: "text-neutral-700",
-    infoBox: "rounded-xl bg-neutral-50 p-4 ring-1 ring-neutral-200/80",
-    infoLabel: "text-neutral-500",
-    modalPrice: "font-extrabold text-ipmd-red",
-    heading: "text-neutral-900",
-    headingAccent: "text-amber-600",
-    body: "text-neutral-700",
-    small: "text-neutral-500",
-    pedagogy: "font-semibold text-amber-700",
-    moduleRow: "bg-neutral-50 ring-1 ring-neutral-200/80",
-    moduleNum: "text-ipmd-red",
-    modalBtnClose: "bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50",
-    // Mise en page (cartes harmonisées : infos et boutons calés en bas)
-    bandH: "h-36",
-    infoWrap: "mt-auto pt-4",
-    slotsMt: "",
-    btnRow: "flex flex-wrap gap-2",
-    btnSize: "min-w-[11rem] flex-1 whitespace-nowrap px-3 py-2.5 text-center",
-    headingMt: "mt-5",
-    bodyPad: "p-5 sm:p-6",
-    divider: "my-4 h-px bg-neutral-200",
-    slotsList: "flex flex-col gap-1",
-    slotMark: "•",
-  },
-  dark: {
-    card: "bg-ipmd-black text-white shadow-xl ring-1 ring-amber-400/20",
-    cardLuxe: "ring-amber-300/50",
-    band: "bg-gradient-to-br from-amber-500/25 via-ipmd-black to-ipmd-black",
-    bandLuxe: "bg-gradient-to-br from-amber-700/40 via-ipmd-black to-ipmd-black",
-    img: "opacity-70",
-    goldLine: "",
-    pill2: "bg-white/15 text-white backdrop-blur",
-    title: "text-amber-200",
-    subtitle: "text-amber-300/80",
-    desc: "text-white/70",
-    highlight: "text-amber-200",
-    audience: "text-white/55",
-    tile: "bg-white/5 ring-1 ring-white/10",
-    tilePrice: "bg-white/5 ring-1 ring-white/10",
-    tileLabel: "text-white/45",
-    tileValue: "text-white/90",
-    priceValue: "font-semibold text-white/90",
-    extra: "text-amber-200",
-    check: "text-amber-200",
-    slotText: "text-white/80",
-    note: "text-white/45",
-    btnSecondary: "text-amber-200 ring-1 ring-amber-300/40 hover:bg-amber-400/10",
-    btnPrimary: "bg-amber-400 text-ipmd-black hover:opacity-90",
-    overlay: "bg-black/70",
-    modal: "bg-ipmd-black text-white ring-1 ring-amber-300/30",
-    close: "text-white/60 hover:bg-white/10",
-    modalDesc: "text-white/75",
-    infoBox: "border-y border-white/10 py-3",
-    infoLabel: "text-white/55",
-    modalPrice: "font-bold text-amber-200",
-    heading: "text-amber-300",
-    headingAccent: "",
-    body: "text-white/70",
-    small: "text-white/50",
-    pedagogy: "font-semibold text-amber-200",
-    moduleRow: "bg-white/5 ring-1 ring-white/10",
-    moduleNum: "text-amber-300",
-    modalBtnClose: "text-white/70 ring-1 ring-white/15 hover:bg-white/10",
-    bandH: "h-32",
-    infoWrap: "mt-4 flex flex-1 flex-col",
-    slotsMt: "mt-3",
-    btnRow: "mt-auto flex gap-2 pt-5",
-    btnSize: "px-4 py-2",
-    headingMt: "mt-4",
-    bodyPad: "p-5",
-    divider: "",
-    slotsList: "flex flex-wrap gap-x-4 gap-y-1",
-    slotMark: "✓",
-  },
-} as const;
 
 /** Section « Prochains bootcamps » d'un univers (rien si aucune session). */
 export function UpcomingBootcamps({ universeId }: { universeId: string }) {
@@ -169,16 +64,8 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
   // Les sessions au programme détaillé (modules validés) transmettent leur id (b)
   // au formulaire, qui affiche alors le titre et les dates. Les autres gardent le lien d'origine.
-  const inscriptionHref = (b: UpcomingBootcamp) =>
-    b.modules
-      ? `/inscription-bootcamp?u=${universeId}&b=${encodeURIComponent(b.id)}`
-      : `/inscription-bootcamp?u=${universeId}`;
+  const inscriptionHref = (b: UpcomingBootcamp) => inscriptionHrefFor(universeId, b);
 
-  const heading = (icon: string, label: string) => (
-    <h4 className={`${t.headingMt} text-sm font-bold ${t.heading}`}>
-      <span className={t.headingAccent}>{icon}</span> {label}
-    </h4>
-  );
 
   const renderCard = (b: UpcomingBootcamp) => {
     const luxe = b.variant === "luxe";
@@ -297,12 +184,18 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         key={b.id}
         className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
       >
-        <div className="relative flex h-12 items-end bg-amber-50 px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1">
+        <div className="relative">
+        {/* Image cliquable → page de la formation */}
+        <Link
+          href={bootcampPath(universeId, b)}
+          aria-label={`Voir la page de la formation ${b.title}`}
+          className="relative flex h-12 items-end bg-amber-50 px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1"
+        >
           {b.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.image} alt={b.title} className="absolute inset-0 h-full w-full object-cover" />
           )}
-          <div className="relative flex flex-wrap gap-1.5">
+          <div className="relative flex flex-wrap gap-1.5 pr-16 sm:pr-20">
             <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-bold uppercase leading-tight tracking-wide text-ipmd-black shadow-sm sm:text-[10px]">
               {b.badge}
             </span>
@@ -310,11 +203,23 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               80 % de pratique
             </span>
           </div>
+        </Link>
+        <ShareButton
+          path={bootcampPath(universeId, b)}
+          title={b.title}
+          text={`${b.title} — Bootcamp UltraBoost (IPMD)`}
+          variant="pill"
+          className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2"
+        />
         </div>
         <div className="h-[3px] bg-amber-400" aria-hidden="true" />
 
         <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-4 sm:pb-3.5 sm:pt-3 lg:[@media(max-height:800px)]:pb-2.5 lg:[@media(max-height:800px)]:pt-2">
-          <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">{b.title}</h3>
+          <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">
+            <Link href={bootcampPath(universeId, b)} className="hover:underline">
+              {b.title}
+            </Link>
+          </h3>
           {getCertificate(universeId, b) && (
             <p className="mt-0.5 text-[11px] font-bold leading-snug text-amber-700 sm:text-[12px]">
               🎓 {getCertificate(universeId, b)}
@@ -534,87 +439,35 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               )}
               {selected.audience && <p className={`mt-1 text-xs ${t.audience}`}>🔒 {selected.audience}</p>}
 
-              <div className={`mt-4 space-y-1 text-sm ${t.infoBox}`}>
-                {getCertificate(universeId, selected) && (
-                  <p><span className={t.infoLabel}>🎓 Certification :</span> <span className="font-semibold">{getCertificate(universeId, selected)}</span></p>
-                )}
-                <p><span className={t.infoLabel}>📅 Date :</span> {selected.date}</p>
-                {selected.volume ? (
-                  <p><span className={t.infoLabel}>⏱️ Volume horaire :</span> {selected.volume}</p>
-                ) : selected.duration ? (
-                  <p><span className={t.infoLabel}>⏱️ Durée totale :</span> {selected.duration}</p>
-                ) : null}
-                <p><span className={t.infoLabel}>📍 Lieu :</span> {selected.location}</p>
-                <p><span className={t.infoLabel}>👥 Places :</span> {selected.places}</p>
-                <p><span className={t.infoLabel}>💳 Frais de participation :</span> <span className={t.modalPrice}>{selected.price}</span></p>
+              <div className="mt-4">
+                <BootcampKeyInfo b={selected} universeId={universeId} t={t} />
               </div>
+              <BootcampProgramme b={selected} universeId={universeId} t={t} />
 
-              {heading("⏰", selected.slotsLabel ?? "Créneaux disponibles (au choix)")}
-              <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
-                {selected.slots.map((s) => (
-                  <li key={s} className="flex gap-2"><span className={t.check}>{t.slotMark}</span>{s}</li>
-                ))}
-              </ul>
-              {selected.slotsNote && <p className={`mt-1 text-[11px] ${t.note}`}>{selected.slotsNote}</p>}
-
-              {selected.generalObjective && (
-                <>
-                  {heading("🎯", "Objectif général")}
-                  <p className={`mt-1 text-sm leading-relaxed ${t.body}`}>{selected.generalObjective}</p>
-                </>
+              {groups && (
+                <Link
+                  href={bootcampPath(universeId, selected)}
+                  className="mt-4 inline-flex text-sm font-semibold text-ipmd-red hover:underline"
+                >
+                  🔗 Ouvrir la page de la formation
+                </Link>
               )}
 
-              {selected.objectives ? (
-                <>
-                  {heading("✅", "Objectifs spécifiques")}
-                  <p className={`mt-1 text-xs ${t.small}`}>À l&apos;issue du bootcamp, les participants seront capables de :</p>
-                  <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
-                    {selected.objectives.map((o) => (
-                      <li key={o} className="flex gap-2"><span className={t.check}>•</span>{o}</li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <>
-                  {heading("🎯", "Objectifs")}
-                  <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
-                    <li className="flex gap-2"><span className={t.check}>•</span>Une pédagogie 80 % pratique, orientée résultats concrets et immédiatement applicables.</li>
-                    <li className="flex gap-2"><span className={t.check}>•</span>Des mises en situation et livrables sur des cas réels, encadrés par des experts.</li>
-                    <li className="flex gap-2"><span className={t.check}>•</span>Un plan d&apos;action personnalisé pour déployer les acquis dans votre activité.</li>
-                  </ul>
-                </>
-              )}
-
-              {selected.modules && (
-                <>
-                  {heading("📚", "Programme du bootcamp")}
-                  {selected.pedagogy && (
-                    <p className={`mt-1 text-xs ${t.small}`}>
-                      Approche pédagogique : <span className={t.pedagogy}>{selected.pedagogy}</span>
-                    </p>
-                  )}
-                  <ol className={`mt-2 space-y-1.5 text-sm ${t.body}`}>
-                    {selected.modules.map((m, i) => (
-                      <li key={m} className={`flex gap-3 rounded-lg px-3 py-2 ${t.moduleRow}`}>
-                        <span className={`shrink-0 font-bold ${t.moduleNum}`}>Module {String(i + 1).padStart(2, "0")}</span>
-                        <span>{m}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
-
-              <p className={`mt-4 text-[11px] ${t.note}`}>
-                Places fixes et limitées. La session peut être reportée si le nombre minimum de participants n&apos;est pas atteint.
-              </p>
-
-              <div className="mt-5 flex gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 <Link
                   href={inscriptionHref(selected)}
-                  className={`flex-1 rounded-full px-6 py-3 text-center text-sm font-bold transition-colors ${t.btnPrimary}`}
+                  className={`flex-1 whitespace-nowrap rounded-full px-6 py-3 text-center text-sm font-bold transition-colors ${t.btnPrimary}`}
                 >
                   Demande d&apos;inscription
                 </Link>
+                {groups && (
+                  <ShareButton
+                    path={bootcampPath(universeId, selected)}
+                    title={selected.title}
+                    text={`${selected.title} — Bootcamp UltraBoost (IPMD)`}
+                    variant="solid"
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => setSelected(null)}

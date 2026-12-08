@@ -8,6 +8,16 @@
  */
 export type UpcomingBootcamp = {
   id: string;
+  /**
+   * Adresse publique PERMANENTE de la formation (/ultraboost/formations/<slug>).
+   * À figer dès la publication : elle ne dépend ni des dates ni des tarifs.
+   * Si absente, elle est générée automatiquement à partir du titre et du format.
+   */
+  slug?: string;
+  /** Anciennes adresses : elles restent valides (redirection vers l'adresse actuelle). */
+  previousSlugs?: string[];
+  /** « brouillon » = invisible du public (catalogue, page, partage, inscription). Défaut : publiée. */
+  status?: "publiee" | "brouillon";
   title: string;
   /** Sous-titre éventuel (ex. session premium). */
   subtitle?: string;
@@ -106,6 +116,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     {
       ...ULTRABOOST_COMMON,
       id: "ia-quotidien-janv-2027",
+      slug: "intelligence-artificielle-au-quotidien",
       image: "/carousel-ia/1.png",
       title: "L'intelligence artificielle au quotidien",
       description:
@@ -136,6 +147,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     {
       ...ULTRABOOST_COMMON,
       id: "vente-ligne-janv-2027",
+      slug: "vente-en-ligne-automatisation",
       image: "/carousel-ia/2.png",
       title: "Vente en ligne & Automatisation",
       description:
@@ -166,6 +178,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     {
       ...ULTRABOOST_COMMON,
       id: "administration-digitale-fevr-2027",
+      slug: "secretariat-administration-digitale-ia",
       image: "/carousel-ia/3.png",
       title: "Secrétariat & Administration digitale avec l'IA",
       description:
@@ -196,6 +209,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
     {
       ...ULTRABOOST_COMMON,
       id: "ecosysteme-digital-ebusiness-fevr-2027",
+      slug: "ecosysteme-digital-ia-e-business",
       image: "/IPMD_Executive.png",
       title: "Écosystème digital, IA & E-Business",
       description:
@@ -437,7 +451,14 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   for (const format of ["30h-1mois", "90h-3mois", "180h-6mois"]) {
     UPCOMING_BY_UNIVERSE.ultraboost = [
       ...UPCOMING_BY_UNIVERSE.ultraboost,
-      ...base.map((b) => ({ ...b, id: `${b.id}--${format}`, format, agendaMonth: undefined })),
+      ...base.map((b) => ({
+        ...b,
+        id: `${b.id}--${format}`,
+        slug: `${b.slug}-${format}`,
+        previousSlugs: undefined,
+        format,
+        agendaMonth: undefined,
+      })),
     ];
   }
 }
@@ -453,9 +474,66 @@ export function getUpcomingGroups(universeId: string) {
   return UPCOMING_GROUPS[universeId];
 }
 
-/** Renvoie les sessions à venir d'un univers (vide si aucune). */
+/** Renvoie les sessions PUBLIÉES d'un univers (les brouillons ne sortent jamais d'ici). */
 export function getUpcoming(universeId: string): UpcomingBootcamp[] {
-  return UPCOMING_BY_UNIVERSE[universeId] ?? [];
+  return (UPCOMING_BY_UNIVERSE[universeId] ?? []).filter((b) => b.status !== "brouillon");
+}
+
+/* ------------------------------------------------------------------ */
+/* Pages individuelles des formations (URL publique permanente)        */
+/* ------------------------------------------------------------------ */
+
+/** Univers dont chaque formation publiée a sa propre page. */
+export const UNIVERSES_WITH_PAGES = ["ultraboost"] as const;
+
+/** « Écosystème digital, IA & E-Business » → « ecosysteme-digital-ia-e-business ». */
+export function slugify(v: string): string {
+  return v
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "") // retire les accents
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Adresse (slug) d'une formation : la sienne si figée, sinon générée (titre + format). */
+export function bootcampSlug(b: UpcomingBootcamp): string {
+  return b.slug ?? slugify(b.format ? `${b.title} ${b.format}` : b.title);
+}
+
+/** Chemin public de la page d'une formation (ex. /ultraboost/formations/vente-en-ligne-automatisation). */
+export function bootcampPath(universeId: string, b: UpcomingBootcamp): string {
+  return `/${universeId}/formations/${bootcampSlug(b)}`;
+}
+
+/**
+ * Retrouve une formation PUBLIÉE par son adresse. `redirect` = adresse ancienne
+ * (previousSlugs) : la page renvoie alors vers l'adresse actuelle.
+ */
+export function getUpcomingBySlug(
+  universeId: string,
+  slug: string,
+): { bootcamp: UpcomingBootcamp; redirect: boolean } | undefined {
+  const list = getUpcoming(universeId);
+  const current = list.find((b) => bootcampSlug(b) === slug);
+  if (current) return { bootcamp: current, redirect: false };
+  const old = list.find((b) => b.previousSlugs?.includes(slug));
+  return old ? { bootcamp: old, redirect: true } : undefined;
+}
+
+/** Toutes les adresses à générer (actuelles + anciennes) d'un univers. */
+export function allBootcampSlugs(universeId: string): string[] {
+  return getUpcoming(universeId).flatMap((b) => [bootcampSlug(b), ...(b.previousSlugs ?? [])]);
+}
+
+/** Garde-fou : deux formations ne peuvent pas partager une adresse (le build échoue). */
+for (const u of UNIVERSES_WITH_PAGES) {
+  const seen = new Set<string>();
+  for (const s of (UPCOMING_BY_UNIVERSE[u] ?? []).flatMap((b) => [bootcampSlug(b), ...(b.previousSlugs ?? [])])) {
+    if (seen.has(s)) throw new Error(`Adresse de formation en double (${u}) : ${s}`);
+    seen.add(s);
+  }
 }
 
 /** Retrouve une session par son id dans un univers (undefined si absente). */
