@@ -45,20 +45,39 @@ export type UpcomingBootcamp = {
   variant?: "premium" | "luxe";
   /** Format de bootcamp (id de BootcampFormat) quand l'univers classe ses sessions par format. */
   format?: string;
+  /**
+   * Certification délivrée, si elle diffère de celle du format (rare).
+   * Par défaut, la certification est celle du format : voir getCertificate().
+   */
+  certificate?: string;
 };
 
-/** Format de bootcamp (durée) : 2e colonne de la rubrique « Prochains Bootcamps ». */
-export type BootcampFormat = { id: string; label: string; short: string };
+/**
+ * Format de bootcamp (durée) : 2e colonne de la rubrique « Prochains Bootcamps ».
+ * Chaque format est associé à un niveau de certification professionnelle.
+ */
+export type BootcampFormat = {
+  id: string;
+  /** Intitulé affiché en rouge (ex. « Bootcamp 30 h · 1 mois »). */
+  label: string;
+  short: string;
+  /** Certification délivrée (ex. « Certificat professionnel »). */
+  certificate: string;
+  /** Icône du format / de la certification. */
+  icon: string;
+};
 
 /** Univers dont les sessions sont classées par format de durée. */
 const UPCOMING_GROUPS: Record<string, { label: string; formats: BootcampFormat[] }> = {
   ultraboost: {
     label: "Prochains Bootcamps 2027",
     formats: [
-      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h" },
-      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois" },
-      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois" },
-      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois" },
+      { id: "2-15h", label: "Bootcamp 2 à 15 heures", short: "2 à 15 h", certificate: "Microcertificat professionnel", icon: "⚡" },
+      { id: "30h-1mois", label: "Bootcamp 30 h · 1 mois", short: "30 h · 1 mois", certificate: "Certificat professionnel", icon: "📜" },
+      { id: "90h-3mois", label: "Bootcamp 90 h · 3 mois", short: "90 h · 3 mois", certificate: "Certificat professionnel métier (Reconversion)", icon: "🔄" },
+      { id: "180h-6mois", label: "Bootcamp 180 h · 6 mois", short: "180 h · 6 mois", certificate: "Certificat de compétences professionnelles", icon: "🧩" },
+      // Formations à définir : la catégorie affiche « Prochainement ».
+      { id: "280h-10mois", label: "Bootcamp 280 h · 10 mois", short: "280 h · 10 mois", certificate: "Certificat supérieur d'expertise professionnelle", icon: "🏆" },
     ],
   },
 };
@@ -421,6 +440,12 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       ...base.map((b) => ({ ...b, id: `${b.id}--${format}`, format, agendaMonth: undefined })),
     ];
   }
+}
+
+/** Certification d'une session : la sienne si précisée, sinon celle de son format. */
+export function getCertificate(universeId: string, b: UpcomingBootcamp): string | undefined {
+  if (b.certificate) return b.certificate;
+  return UPCOMING_GROUPS[universeId]?.formats.find((f) => f.id === b.format)?.certificate;
 }
 
 /** Classement par format de l'univers (undefined si l'univers n'en a pas). */

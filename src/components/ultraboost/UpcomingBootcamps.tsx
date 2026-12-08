@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { getCertificate, getUpcoming, getUpcomingGroups, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 
 const META = (label: string, value: string, icon: string, extra?: string) => ({ label, value, icon, extra });
 
@@ -159,7 +159,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
     ? groups.formats
         .map((format) => ({
           format,
-          items: list.filter((b) => b.format === format.id && norm(`${b.title} ${b.description} ${b.date}`).includes(q)),
+          items: list.filter((b) => b.format === format.id && norm(`${b.title} ${b.description} ${b.date} ${format.label} ${format.certificate}`).includes(q)),
         }))
         .filter((g) => g.items.length > 0)
     : [];
@@ -297,7 +297,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
         key={b.id}
         className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-800 shadow-[0_4px_18px_-8px_rgba(0,0,0,0.14)] transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.2)]"
       >
-        <div className="relative flex h-12 items-end bg-gradient-to-br from-amber-100 via-white to-white px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-10">
+        <div className="relative flex h-12 items-end bg-gradient-to-br from-amber-100 via-white to-white px-2 pb-1.5 sm:px-3 sm:pb-2 lg:[@media(max-height:800px)]:h-9 lg:[@media(max-height:800px)]:pb-1">
           {b.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.image} alt={b.title} className="absolute inset-0 h-full w-full object-cover" />
@@ -315,10 +315,15 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
         <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-4 sm:pb-3.5 sm:pt-3 lg:[@media(max-height:800px)]:pb-2.5 lg:[@media(max-height:800px)]:pt-2">
           <h3 className="text-[13px] font-extrabold leading-snug text-ipmd-red sm:text-[15px]">{b.title}</h3>
+          {getCertificate(universeId, b) && (
+            <p className="mt-0.5 text-[11px] font-bold leading-snug text-amber-700 sm:text-[12px]">
+              🎓 {getCertificate(universeId, b)}
+            </p>
+          )}
           {/* Texte complet dans « Consulter le programme ». Sur ordinateur peu haut : 1 ligne (≤ 920 px)
               puis masqué (≤ 800 px) pour garder les quatre cartes visibles ensemble. */}
           <p
-            className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-neutral-700 max-sm:hidden lg:[@media(max-height:920px)]:line-clamp-1 lg:[@media(max-height:800px)]:hidden"
+            className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-neutral-700 max-sm:hidden lg:[@media(max-height:920px)]:hidden"
             title={b.description}
           >
             {b.description}
@@ -352,7 +357,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
             <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-gradient-to-br from-amber-50 to-white px-2 py-1 ring-1 ring-amber-300/70 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
               <span className="text-[9px] font-bold uppercase tracking-wide text-neutral-500 sm:text-[10px]">💳 Frais de participation</span>
-              <span className="whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-lg">{b.price}</span>
+              <span className="whitespace-nowrap text-base font-extrabold text-ipmd-red sm:text-lg lg:[@media(max-height:800px)]:text-base">{b.price}</span>
             </div>
 
             <div className="mt-2 flex flex-col gap-1.5 border-t border-neutral-200 pt-2 lg:flex-row lg:flex-wrap lg:gap-2">
@@ -379,7 +384,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
   return (
     <>
       {groups ? (
-        <div className="lg:grid lg:grid-cols-[210px_1fr] lg:gap-4">
+        <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-4">
           {/* Colonne des formats (2e colonne) + recherche */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
@@ -393,12 +398,13 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 className="w-full rounded-full border border-neutral-200 bg-white py-2.5 pl-10 pr-4 text-sm text-neutral-800 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-ipmd-red/50 focus:ring-2 focus:ring-ipmd-red/15"
               />
             </label>
-            <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 lg:flex lg:flex-col">
-              {groups.formats.map((f) => {
+            <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2 md:grid-cols-3 lg:flex lg:flex-col">
+              {groups.formats.map((f, i, all) => {
                 const isActive = !q && f.id === currentFormat?.id;
-                const count = list.filter((b) => b.format === f.id).length;
+                // Nombre impair : la dernière catégorie occupe toute la largeur en 2 colonnes.
+                const lastAlone = all.length % 2 === 1 && i === all.length - 1;
                 return (
-                  <li key={f.id}>
+                  <li key={f.id} className={lastAlone ? "sm:col-span-2 md:col-span-1" : ""}>
                     <button
                       type="button"
                       onClick={() => {
@@ -406,24 +412,22 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                         setQuery("");
                       }}
                       aria-current={isActive}
-                      className={`flex h-full w-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors lg:py-3 ${
+                      className={`flex h-full w-full items-start gap-2 rounded-2xl border px-2.5 py-2 text-left transition-colors lg:gap-1.5 lg:px-2 lg:py-2.5 ${
                         isActive ? "border-ipmd-red/30 bg-white shadow-sm" : "border-black/5 bg-ipmd-light hover:bg-white"
                       }`}
                     >
                       <span
-                        className={`hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm lg:flex ${
-                          isActive ? "bg-ipmd-red/10" : "bg-white"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm ring-1 lg:h-6 lg:w-6 lg:text-xs ${
+                          isActive ? "bg-ipmd-red/10 ring-ipmd-red/20" : "bg-white ring-amber-300/60"
                         }`}
                         aria-hidden="true"
                       >
-                        ⏱️
+                        {f.icon}
                       </span>
                       <span className="min-w-0">
-                        <span className={`block text-[13px] font-bold leading-tight lg:whitespace-nowrap ${isActive ? "text-ipmd-red" : "text-ipmd-black"}`}>
-                          {f.label}
-                        </span>
-                        <span className="block text-xs text-black/50">
-                          {count} session{count > 1 ? "s" : ""}
+                        <span className="block text-[13px] font-extrabold leading-tight text-ipmd-red lg:whitespace-nowrap lg:text-[12.5px]">{f.label}</span>
+                        <span className={`mt-0.5 block text-[12px] leading-snug ${isActive ? "font-semibold text-neutral-900" : "text-neutral-700"}`}>
+                          {f.certificate}
                         </span>
                       </span>
                     </button>
@@ -444,7 +448,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 <div className="space-y-8">
                   {searchGroups.map(({ format, items }) => (
                     <section key={format.id}>
-                      <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-neutral-500">{format.label}</h3>
+                      <h3 className="mb-3 text-sm font-bold text-neutral-600">
+                        <span className="text-ipmd-red">{format.label}</span> · {format.certificate}
+                      </h3>
                       <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{items.map(renderCompactCard)}</div>
                     </section>
                   ))}
@@ -454,17 +460,29 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               currentFormat && (
                 <>
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 lg:[@media(max-height:800px)]:hidden">
-                    <h3 className="text-lg font-extrabold text-ipmd-black">{currentFormat.label}</h3>
+                    <h3 className="text-lg font-extrabold text-ipmd-black">
+                      {currentFormat.label}
+                      <span className="block text-sm font-semibold text-amber-700 sm:ml-2 sm:inline">
+                        {currentFormat.icon} {currentFormat.certificate}
+                      </span>
+                    </h3>
                     <span className="text-xs font-semibold text-neutral-500">
-                      {formatItems.length} session{formatItems.length > 1 ? "s" : ""}
+                      {formatItems.length > 0
+                        ? `${formatItems.length} session${formatItems.length > 1 ? "s" : ""}`
+                        : "Prochainement"}
                     </span>
                   </div>
                   {formatItems.length > 0 ? (
                     <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">{formatItems.map(renderCompactCard)}</div>
                   ) : (
-                    <p className="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
-                      Sessions bientôt annoncées.
-                    </p>
+                    <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50 to-white p-8 text-center shadow-sm">
+                      <p className="text-3xl" aria-hidden="true">{currentFormat.icon}</p>
+                      <p className="mt-2 text-xl font-extrabold text-ipmd-red">Prochainement</p>
+                      <p className="mx-auto mt-1 max-w-md text-sm text-neutral-700">
+                        Les formations du <strong>{currentFormat.label}</strong> menant au{" "}
+                        <strong>{currentFormat.certificate}</strong> seront annoncées très bientôt.
+                      </p>
+                    </div>
                   )}
                 </>
               )
@@ -517,6 +535,9 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               {selected.audience && <p className={`mt-1 text-xs ${t.audience}`}>🔒 {selected.audience}</p>}
 
               <div className={`mt-4 space-y-1 text-sm ${t.infoBox}`}>
+                {getCertificate(universeId, selected) && (
+                  <p><span className={t.infoLabel}>🎓 Certification :</span> <span className="font-semibold">{getCertificate(universeId, selected)}</span></p>
+                )}
                 <p><span className={t.infoLabel}>📅 Date :</span> {selected.date}</p>
                 {selected.volume ? (
                   <p><span className={t.infoLabel}>⏱️ Volume horaire :</span> {selected.volume}</p>
