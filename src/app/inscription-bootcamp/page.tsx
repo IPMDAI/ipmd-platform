@@ -46,7 +46,11 @@ export default async function BootcampInscriptionPage({
               <p className="font-bold text-ipmd-black">{session.title}</p>
               <p className="mt-1 text-black/65">
                 📅 {session.date}
-                {session.duration ? ` · ⏱️ ${session.duration}` : ""}
+                {session.volume
+                  ? ` · ⏱️ Volume horaire : ${session.volume}`
+                  : session.duration
+                    ? ` · ⏱️ ${session.duration}`
+                    : ""}
               </p>
               <p className="text-black/65">
                 📍 {session.location} · 💳 {session.price} · 👥 {session.places}

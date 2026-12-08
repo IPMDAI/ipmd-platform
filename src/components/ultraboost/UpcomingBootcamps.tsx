@@ -55,11 +55,14 @@ const THEMES = {
     // Mise en page (cartes harmonisées : infos et boutons calés en bas)
     bandH: "h-36",
     infoWrap: "mt-auto pt-4",
-    slotsMt: "mt-2",
-    btnRow: "flex flex-wrap gap-2 pt-5",
+    slotsMt: "",
+    btnRow: "flex flex-wrap gap-2",
     btnSize: "min-w-[11rem] flex-1 whitespace-nowrap px-3 py-2.5 text-center",
     headingMt: "mt-5",
     bodyPad: "p-5 sm:p-6",
+    divider: "my-4 h-px bg-gradient-to-r from-transparent via-neutral-300 to-transparent",
+    slotsList: "flex flex-col gap-1",
+    slotMark: "•",
   },
   dark: {
     card: "bg-ipmd-black text-white shadow-xl ring-1 ring-amber-400/20",
@@ -107,6 +110,9 @@ const THEMES = {
     btnSize: "px-4 py-2",
     headingMt: "mt-4",
     bodyPad: "p-5",
+    divider: "",
+    slotsList: "flex flex-wrap gap-x-4 gap-y-1",
+    slotMark: "✓",
   },
 } as const;
 
@@ -201,15 +207,26 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 {/* Infos pratiques + boutons, calés en bas pour aligner les cartes d'une même rangée */}
                 <div className={t.infoWrap}>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      META("Date", b.date, "📅", b.duration),
-                      META("Places limitées", b.places, "👥"),
-                      META("Lieu", b.location, "📍"),
-                      META("Frais de participation", b.price, "💳"),
-                    ].map((m) => {
+                    {(isLight
+                      ? [
+                          META("Date", b.date, "📅"),
+                          ...(b.volume ? [META("Volume horaire", b.volume, "⏱️")] : []),
+                          META("Places limitées", b.places, "👥"),
+                          META("Lieu", b.location, "📍"),
+                          META("Frais de participation", b.price, "💳"),
+                        ]
+                      : [
+                          META("Date", b.date, "📅", b.duration),
+                          META("Places limitées", b.places, "👥"),
+                          META("Lieu", b.location, "📍"),
+                          META("Frais de participation", b.price, "💳"),
+                        ]
+                    ).map((m, _i, arr) => {
                       const isPrice = m.label === "Frais de participation";
+                      // En version claire (5 encadrés), « Places » occupe toute la largeur.
+                      const wide = arr.length === 5 && m.label === "Places limitées";
                       return (
-                        <div key={m.label} className={`rounded-xl p-3 ${isPrice ? t.tilePrice : t.tile}`}>
+                        <div key={m.label} className={`rounded-xl p-3 ${wide ? "col-span-2" : ""} ${isPrice ? t.tilePrice : t.tile}`}>
                           <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>{m.icon} {m.label}</p>
                           <p className={`mt-0.5 ${isPrice ? t.priceValue : `font-semibold ${t.tileValue}`}`}>{m.value}</p>
                           {m.extra && <p className={`mt-1 text-xs font-semibold ${t.extra}`}>⏱️ {m.extra}</p>}
@@ -218,16 +235,20 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     })}
                   </div>
 
-                  {/* Créneaux */}
+                  {t.divider && <div className={t.divider} aria-hidden="true" />}
+
+                  {/* Créneaux / horaires */}
                   <div className={`${t.slotsMt} rounded-xl p-3 ${t.tile}`}>
-                    <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ Créneaux disponibles (au choix)</p>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    <p className={`text-[10px] font-bold uppercase tracking-wide ${t.tileLabel}`}>⏰ {b.slotsLabel ?? "Créneaux disponibles (au choix)"}</p>
+                    <div className={`mt-1 text-sm ${t.slotsList}`}>
                       {b.slots.map((s) => (
-                        <span key={s} className={`font-semibold ${t.check}`}>✓ <span className={t.slotText}>{s}</span></span>
+                        <span key={s} className={`font-semibold ${t.check}`}>{t.slotMark} <span className={t.slotText}>{s}</span></span>
                       ))}
                     </div>
                     {b.slotsNote && <p className={`mt-1 text-[11px] ${t.note}`}>{b.slotsNote}</p>}
                   </div>
+
+                  {t.divider && <div className={t.divider} aria-hidden="true" />}
 
                   <div className={t.btnRow}>
                     <button
@@ -294,18 +315,20 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
               <div className={`mt-4 space-y-1 text-sm ${t.infoBox}`}>
                 <p><span className={t.infoLabel}>📅 Date :</span> {selected.date}</p>
-                {selected.duration && (
+                {selected.volume ? (
+                  <p><span className={t.infoLabel}>⏱️ Volume horaire :</span> {selected.volume}</p>
+                ) : selected.duration ? (
                   <p><span className={t.infoLabel}>⏱️ Durée totale :</span> {selected.duration}</p>
-                )}
+                ) : null}
                 <p><span className={t.infoLabel}>📍 Lieu :</span> {selected.location}</p>
                 <p><span className={t.infoLabel}>👥 Places :</span> {selected.places}</p>
                 <p><span className={t.infoLabel}>💳 Frais de participation :</span> <span className={t.modalPrice}>{selected.price}</span></p>
               </div>
 
-              {heading("⏰", "Créneaux disponibles (au choix)")}
+              {heading("⏰", selected.slotsLabel ?? "Créneaux disponibles (au choix)")}
               <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
                 {selected.slots.map((s) => (
-                  <li key={s} className="flex gap-2"><span className={t.check}>✓</span>{s}</li>
+                  <li key={s} className="flex gap-2"><span className={t.check}>{t.slotMark}</span>{s}</li>
                 ))}
               </ul>
               {selected.slotsNote && <p className={`mt-1 text-[11px] ${t.note}`}>{selected.slotsNote}</p>}

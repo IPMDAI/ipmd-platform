@@ -23,10 +23,14 @@ export type UpcomingBootcamp = {
   agendaMonth?: string;
   /** Durée totale (ex. « 15 heures sur 5 jours »). */
   duration?: string;
+  /** Volume horaire affiché dans son propre encadré (ex. « 15 h (en 5 jours) »). */
+  volume?: string;
   places: string;
   location: string;
   price: string;
   slots: string[];
+  /** Intitulé du bloc horaires (défaut : « Créneaux disponibles (au choix) »). */
+  slotsLabel?: string;
   slotsNote?: string;
   image?: string;
   /** Objectif général (affiché dans « Consulter le programme »). */
@@ -49,10 +53,12 @@ const ULTRABOOST_COMMON = {
   badge: "Bootcamp Premium à Abidjan",
   location: "IPMD – Abidjan",
   duration: "5 jours, du lundi au vendredi, soit 15 heures de formation par participant",
+  volume: "15 h (en 5 jours)",
   pedagogy: "80 % de pratique et 20 % de théorie",
-  places: "Limité à 15 participants par créneau",
-  slots: ["Créneau Matin · 8h – 11h", "Créneau Soir · 18h – 21h"],
-  slotsNote: "Chaque participant choisit son créneau.",
+  places: "Limité à 15 participants par session",
+  slotsLabel: "Horaires de formation (au choix)",
+  slots: ["Session du matin : 8 h – 11 h", "Session du soir : 18 h – 21 h"],
+  slotsNote: "Choisissez la session qui vous convient.",
   variant: "premium",
 } satisfies Partial<UpcomingBootcamp>;
 
@@ -123,7 +129,7 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
       ...ULTRABOOST_COMMON,
       id: "administration-digitale-fevr-2027",
       image: "/carousel-ia/3.png",
-      title: "Administration digitale, IA & Automatisation professionnelle",
+      title: "Secrétariat & Administration digitale avec l'IA",
       description:
         "Un Bootcamp intensif pour moderniser ses pratiques administratives, maîtriser les outils digitaux professionnels, intégrer l'intelligence artificielle et automatiser les tâches administratives afin d'améliorer son efficacité professionnelle.",
       generalObjective:
