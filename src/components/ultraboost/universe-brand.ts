@@ -23,6 +23,11 @@ const BRANDS: Record<string, UniverseBrand> = {
     nameColor: "#111111",
     tagline: "Bootcamps métiers",
   },
+  ultraexecutive: {
+    logo: "/images/ultraexecutive/logo-ultraexecutive.png",
+    nameColor: "#111111",
+    tagline: "Bootcamps dirigeants",
+  },
   seniorshub: {
     logo: "/images/seniorshub/logo-seniorshub.png",
     nameColor: "#023366",

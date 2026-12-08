@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/sections/PageHero";
+import { UltraBoostHero } from "@/components/ultraboost/UltraBoostHero";
 import { UniverseVideo } from "@/components/sections/UniverseVideo";
 import { Button } from "@/components/ui/Button";
 import { CtaBanner } from "@/components/sections/CtaBanner";
@@ -23,18 +23,17 @@ export default async function UltraExecutivePage() {
 
   return (
     <>
-      <PageHero
+      <UltraBoostHero
+        universeId="ultraexecutive"
+        name={u?.name ?? "UltraExecutive"}
         eyebrow={`${u?.icon ?? "👑"} ${u?.tagline ?? "Bootcamps premium — dirigeants"}`}
-        title={u?.name ?? "UltraExecutive"}
         description={
           u?.description ??
           "Bootcamps premium pour accompagner les dirigeants dans la transformation digitale, l'IA et la gouvernance."
         }
       >
-        <div className="mt-2">
-          <Button href="/admission?u=ultraexecutive">Demander une admission</Button>
-        </div>
-      </PageHero>
+        <Button href="/admission?u=ultraexecutive">Demander une admission</Button>
+      </UltraBoostHero>
 
       <UniverseVideo universeId="ultraexecutive" />
 
