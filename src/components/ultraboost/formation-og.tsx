@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { getCertificate, getUpcomingBySlug, getUpcomingGroups } from "@/data/upcoming-bootcamps";
 
 import { getUniverse } from "@/data/universes";
@@ -15,6 +16,16 @@ import { getUniverse } from "@/data/universes";
  * Commun aux univers UltraBoost, UltraJobs, UltraExecutive et SeniorsHub.
  */
 export const OG_SIZE = { width: 1200, height: 630 };
+
+/**
+ * Convertit l'aperçu en JPEG : un PNG avec photo dépasse ~600 Ko et WhatsApp
+ * l'ignore alors (il affiche l'icône du site à la place). En JPEG : ~100-150 Ko.
+ */
+async function asJpeg(img: ImageResponse): Promise<Response> {
+  const png = Buffer.from(await img.arrayBuffer());
+  const jpg = await sharp(png).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg" } });
+}
 
 async function dataUri(publicPath: string, mime: string) {
   const buf = await readFile(path.join(process.cwd(), "public", decodeURI(publicPath)));
@@ -162,7 +173,7 @@ export async function renderUniverseOg(U: string) {
   const ipmdLogo = await dataUri("/logo-ipmd.png", "image/png");
   const photo = brand?.ogImage ? await dataUri(brand.ogImage, mimeOf(brand.ogImage)).catch(() => null) : null;
 
-  return new ImageResponse(
+  return asJpeg(new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: "#ffffff" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, borderTop: `10px solid ${RED}` }}>
@@ -206,5 +217,5 @@ export async function renderUniverseOg(U: string) {
       </div>
     ),
     OG_SIZE,
-  );
+  ));
 }
