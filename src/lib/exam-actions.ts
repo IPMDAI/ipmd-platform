@@ -168,7 +168,7 @@ Chaque question a exactement 4 options ; "correct_index" est l'index (0 à 3) de
           points: 1,
         };
       })
-      .filter(Boolean);
+      .filter((r): r is NonNullable<typeof r> => r !== null);
 
     if (rows.length === 0) {
       return { ok: false, message: "L'IA n'a pas pu générer de questions. Réessaie." };
