@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, hasFormationPages, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
-import { getUniverse } from "@/data/universes";
+import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, hasFormationPages, shareTitle, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 import { THEMES } from "./bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
 import { ShareButton } from "./ShareButton";
@@ -63,8 +62,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
 
   // Design clair (cartes photo, icônes au trait, Partager) : UltraBoost, UltraJobs, UltraExecutive, SeniorsHub.
   const isLight = hasFormationPages(universeId);
-  const universeName = getUniverse(universeId)?.name ?? "IPMD";
-  const shareText = (b: UpcomingBootcamp) => `${b.title} — ${universeName} (IPMD)`;
+  const shareText = (b: UpcomingBootcamp) => shareTitle(b.title);
   const t = isLight ? THEMES.light : THEMES.dark;
 
   // Les sessions au programme détaillé (modules validés) transmettent leur id (b)
@@ -287,7 +285,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               {/* Partager : en fin de ligne (icône seule sur les cartes étroites d'ordinateur) */}
               <ShareButton
                 path={bootcampPath(universeId, b)}
-                title={b.title}
+                title={shareText(b)}
                 text={shareText(b)}
                 variant="row"
                 className="lg:shrink-0 lg:[@media(max-height:800px)]:py-1"
@@ -488,7 +486,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 {isLight && (
                   <ShareButton
                     path={bootcampPath(universeId, selected)}
-                    title={selected.title}
+                    title={shareText(selected)}
                     text={shareText(selected)}
                     variant="solid"
                   />

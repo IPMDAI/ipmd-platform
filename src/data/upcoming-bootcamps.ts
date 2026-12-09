@@ -595,3 +595,6 @@ for (const u of UNIVERSES_WITH_PAGES) {
 export function getUpcomingById(universeId: string, id: string): UpcomingBootcamp | undefined {
   return getUpcoming(universeId).find((b) => b.id === id);
 }
+
+/** Titre de partage normalisé (page, aperçu, message) : « Bootcamp : <intitulé> ». */
+export const shareTitle = (title: string) => `Bootcamp : ${title}`;

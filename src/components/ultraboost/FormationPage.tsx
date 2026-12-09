@@ -9,6 +9,7 @@ import {
   getCertificate,
   getUpcomingBySlug,
   getUpcomingGroups,
+  shareTitle,
 } from "@/data/upcoming-bootcamps";
 import { THEMES } from "@/components/ultraboost/bootcamp-theme";
 import { BootcampKeyInfo, BootcampProgramme, inscriptionHref } from "@/components/ultraboost/BootcampDetails";
@@ -48,7 +49,7 @@ export async function formationMetadata(U: string, { params }: Params): Promise<
   const b = found.bootcamp;
   const path = bootcampPath(U, b);
   const certificate = getCertificate(U, b);
-  const title = `${b.title} · Bootcamp ${nameOf(U)}`;
+  const title = shareTitle(b.title);
   const description = shorten(certificate ? `${certificate}. ${b.description}` : b.description);
   return {
     title,
@@ -81,7 +82,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
   const name = nameOf(U);
   const brand = getUniverseBrand(U);
   const groups = getUpcomingGroups(U);
-  const shareText = `${b.title} — ${name} (IPMD)`;
+  const shareText = shareTitle(b.title);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -220,7 +221,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
               >
                 Consulter le programme
               </a>
-              <ShareButton path={path} title={b.title} text={shareText} variant="outline" />
+              <ShareButton path={path} title={shareText} text={shareText} variant="outline" />
             </div>
           </div>
         </div>
@@ -242,7 +243,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
             >
               Demande d&apos;inscription
             </Link>
-            <ShareButton path={path} title={b.title} text={shareText} variant="solid" />
+            <ShareButton path={path} title={shareText} text={shareText} variant="solid" />
           </div>
         </section>
 

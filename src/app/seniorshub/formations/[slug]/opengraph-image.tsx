@@ -4,7 +4,7 @@ import { renderFormationOg } from "@/components/ultraboost/formation-og";
 /** Aperçu de partage d'une formation SeniorsHub (modèle commun). */
 const U = "seniorshub";
 
-export const alt = "Bootcamp SeniorsHub — IPMD";
+export const alt = "Bootcamp — aperçu de la formation (IPMD)";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamicParams = false;

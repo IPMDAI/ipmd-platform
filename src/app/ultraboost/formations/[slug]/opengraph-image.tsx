@@ -4,7 +4,7 @@ import { renderFormationOg } from "@/components/ultraboost/formation-og";
 /** Aperçu de partage d'une formation UltraBoost (modèle commun). */
 const U = "ultraboost";
 
-export const alt = "Bootcamp UltraBoost — IPMD";
+export const alt = "Bootcamp — aperçu de la formation (IPMD)";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamicParams = false;
