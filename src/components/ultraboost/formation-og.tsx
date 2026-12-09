@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getCertificate, getUpcoming, getUpcomingBySlug, getUpcomingGroups } from "@/data/upcoming-bootcamps";
+import { getCertificate, getUpcomingBySlug, getUpcomingGroups } from "@/data/upcoming-bootcamps";
 
 import { getUniverse } from "@/data/universes";
 
@@ -147,54 +147,40 @@ export async function renderFormationOg(U: string, { params }: { params: Promise
 
 /**
  * Aperçu de partage d'une PAGE UNIVERS (/ultraboost, /ultrajobs…) : logo officiel,
- * nom, prochains Bootcamps publiés (intitulé + dates réels), image d'une formation
- * de l'univers et ipmd.pro. Mêmes codes visuels que l'aperçu d'une formation.
+ * nom en grand, courte phrase de vocation, « Un programme de l'IPMD », adresse de
+ * la page et « Découvrez nos Bootcamps », avec une image du public cible.
+ * Volontairement SANS liste de formations, dates ni tarifs (réservés aux aperçus
+ * des formations). Textes renvoyés à la ligne, jamais tronqués ; image recadrée
+ * sans déformation (cover) ; couleurs unies.
  */
 export async function renderUniverseOg(U: string) {
   const brand = getUniverseBrand(U);
   const name = getUniverse(U)?.name ?? "IPMD";
-  const tagline = `${(brand?.tagline ?? "Bootcamps").toUpperCase()} · IPMD`;
   const logo = brand
     ? await dataUri(brand.logo, mimeOf(brand.logo))
     : await dataUri("/logo-ipmd.png", "image/png");
-  const list = getUpcoming(U);
-  const photoPath = brand?.ogImage ?? list.find((x) => x.image)?.image;
-  const photo = photoPath ? await dataUri(photoPath, mimeOf(photoPath)).catch(() => null) : null;
-  const items = list.slice(0, 3);
-  const more = list.length - items.length;
+  const ipmdLogo = await dataUri("/logo-ipmd.png", "image/png");
+  const photo = brand?.ogImage ? await dataUri(brand.ogImage, mimeOf(brand.ogImage)).catch(() => null) : null;
 
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: "#ffffff" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, borderTop: `10px solid ${RED}` }}>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "34px 48px 0 48px" }}>
-            <div style={{ display: "flex", alignItems: "center" }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "40px 52px 0 52px" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo} alt="" width={104} height={104} style={{ objectFit: "contain" }} />
+            <div style={{ display: "flex", marginTop: 18, fontSize: 76, lineHeight: 1, color: brand?.nameColor ?? INK, letterSpacing: -2.5 }}>
+              {name}
+            </div>
+            <div style={{ display: "flex", marginTop: 22, width: 96, height: 5, background: "#FBBF24" }} />
+            <div style={{ display: "flex", marginTop: 22, fontSize: 29, lineHeight: 1.3, color: INK, maxWidth: 610 }}>
+              {brand?.ogPitch ?? "Bootcamps certifiants de l'IPMD."}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", marginTop: "auto", marginBottom: 24 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt="" width={96} height={96} style={{ objectFit: "contain" }} />
-              <div style={{ display: "flex", flexDirection: "column", marginLeft: 22 }}>
-                <div style={{ display: "flex", fontSize: 60, color: brand?.nameColor ?? INK, letterSpacing: -2 }}>{name}</div>
-                <div style={{ display: "flex", fontSize: 17, color: MUTED, letterSpacing: 3 }}>{tagline}</div>
-              </div>
+              <img src={ipmdLogo} alt="" width={44} height={44} style={{ objectFit: "contain" }} />
+              <div style={{ display: "flex", marginLeft: 12, fontSize: 22, color: MUTED }}>Un programme de l&apos;IPMD</div>
             </div>
-
-            <div style={{ display: "flex", marginTop: 36, fontSize: 19, color: RED, letterSpacing: 3 }}>
-              {items.length ? "PROCHAINS BOOTCAMPS CERTIFIANTS" : "BOOTCAMPS CERTIFIANTS"}
-            </div>
-            {items.map((x) => (
-              <div key={x.id} style={{ display: "flex", flexDirection: "column", marginTop: 20, paddingLeft: 18, borderLeft: "5px solid #FBBF24" }}>
-                <div style={{ display: "flex", fontSize: 30, color: INK, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 600 }}>
-                  {x.title}
-                </div>
-                <div style={{ display: "flex", fontSize: 20, color: MUTED, marginTop: 4 }}>
-                  {[x.date, x.price].filter(Boolean).join(" · ")}
-                </div>
-              </div>
-            ))}
-            {more > 0 && (
-              <div style={{ display: "flex", marginTop: 18, fontSize: 21, color: RED }}>
-                {`+ ${more} autre${more > 1 ? "s" : ""} formation${more > 1 ? "s" : ""}`}
-              </div>
-            )}
           </div>
 
           <div
@@ -202,14 +188,14 @@ export async function renderUniverseOg(U: string) {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              height: 58,
-              padding: "0 48px",
+              height: 64,
+              padding: "0 40px 0 52px",
               background: RED,
               color: "#ffffff",
             }}
           >
-            <div style={{ display: "flex", fontSize: 26, letterSpacing: 0.5 }}>{`ipmd.pro/${U}`}</div>
-            <div style={{ display: "flex", fontSize: 18, letterSpacing: 1 }}>Inscription en ligne</div>
+            <div style={{ display: "flex", fontSize: 24 }}>{`ipmd.pro/${U}`}</div>
+            <div style={{ display: "flex", fontSize: 21 }}>Découvrez nos Bootcamps →</div>
           </div>
         </div>
         <div style={{ display: "flex", width: 10, height: 630, background: "#FBBF24" }} />
