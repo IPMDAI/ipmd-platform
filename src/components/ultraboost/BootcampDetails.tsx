@@ -1,4 +1,5 @@
-import { getCertificate, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { bootcampStatus, getCertificate, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { STATUS_LABEL } from "@/data/content-status";
 import type { BootcampTheme } from "./bootcamp-theme";
 import { LineIcon, type IconName } from "./LineIcon";
 
@@ -48,7 +49,7 @@ export function BootcampKeyInfo({ b, universeId, t }: Props) {
 export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlots?: boolean }) {
   return (
     <>
-      {!hideSlots && (
+      {!hideSlots && b.slots.length > 0 && (
         <>
           <Heading t={t} icon="⏰" name="clock" label={b.slotsLabel ?? "Sessions disponibles (au choix)"} />
           <ul className={`mt-1 space-y-1 text-sm ${t.body}`}>
@@ -107,11 +108,30 @@ export function BootcampProgramme({ b, t, hideSlots = false }: Props & { hideSlo
         </>
       )}
 
+      {b.prerequisites && (
+        <>
+          <Heading t={t} icon="🔑" name="check" label="Prérequis" />
+          <p className={`mt-1 text-sm leading-relaxed ${t.body}`}>{b.prerequisites}</p>
+        </>
+      )}
+      {b.outcomes && (
+        <>
+          <Heading t={t} icon="💼" name="target" label="Débouchés" />
+          <p className={`mt-1 text-sm leading-relaxed ${t.body}`}>{b.outcomes}</p>
+        </>
+      )}
+
       <p className={`mt-4 text-[11px] ${t.note}`}>
         Places fixes et limitées. La session peut être reportée si le nombre minimum de participants n&apos;est pas atteint.
       </p>
     </>
   );
+}
+
+/** Libellé affiché à la place du bouton d'inscription quand elle est fermée. */
+export function closedStatusLabel(b: UpcomingBootcamp): string {
+  const s = bootcampStatus(b);
+  return s === "prochainement" ? "Inscriptions bientôt ouvertes" : `${STATUS_LABEL[s]} · inscriptions fermées`;
 }
 
 /** Lien « Demande d'inscription » propre à la formation (formulaire pré-rempli). */

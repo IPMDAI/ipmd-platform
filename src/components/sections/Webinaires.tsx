@@ -1,10 +1,28 @@
 import Link from "next/link";
 import { getWebinaires } from "@/data/webinaires";
+import { getEvents, hasEvents2027 } from "@/data/events-2027";
+import { EventCard } from "./EventCard";
 
 /** Webinaires d'un univers : sessions en ligne (rien si aucun). */
 export function Webinaires({ universeId }: { universeId: string }) {
   const data = getWebinaires(universeId);
   if (!data) return null;
+
+  // Univers Bootcamps : webinaires 2027 (en ligne, gratuits à confirmer, statut par webinaire).
+  if (hasEvents2027(universeId)) {
+    return (
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-ipmd-red">{data.eyebrow} 2027</p>
+        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ipmd-black sm:text-3xl">{data.title}</h2>
+        <p className="mt-3 max-w-3xl text-black/60">{data.intro} Les dates exactes et les intervenants sont annoncés au fil de l&apos;année.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {getEvents(universeId, "webinaire").map((e) => (
+            <EventCard key={e.id} e={e} compact />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

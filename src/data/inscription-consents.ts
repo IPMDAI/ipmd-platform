@@ -9,3 +9,6 @@ export const TERMS_VERSION = REGLEMENT_BOOTCAMP_VERSION;
 export const TERMS_URL = "/conditions-inscription";
 export const PRIVACY_VERSION = "confidentialite-2026-10";
 export const PRIVACY_URL = "/politique-de-confidentialite";
+
+/** Conditions de participation aux événements (texte affiché dans le formulaire événement). */
+export const EVENT_TERMS_VERSION = "evenements-2026-12";

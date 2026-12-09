@@ -7,6 +7,8 @@
  *    Image optionnelle : déposer dans public/prochains/ et mettre le chemin.
  */
 import type { IconName } from "@/components/ultraboost/LineIcon";
+import { isRegistrationOpen, type ContentStatus } from "./content-status";
+import { BOOTCAMPS_2027 } from "./bootcamps-2027";
 
 export type UpcomingBootcamp = {
   id: string;
@@ -18,8 +20,12 @@ export type UpcomingBootcamp = {
   slug?: string;
   /** Anciennes adresses : elles restent valides (redirection vers l'adresse actuelle). */
   previousSlugs?: string[];
-  /** « brouillon » = invisible du public (catalogue, page, partage, inscription). Défaut : publiée. */
-  status?: "publiee" | "brouillon";
+  /**
+   * Statut (voir content-status.ts). « brouillon » = invisible du public ;
+   * « prochainement » = visible, dates/tarifs non validés, inscriptions fermées ;
+   * seul « inscriptions_ouvertes » (ou « publiee », ancien nom) autorise l'inscription. Défaut : ouvertes.
+   */
+  status?: ContentStatus | "publiee";
   title: string;
   /** Sous-titre éventuel (ex. session premium). */
   subtitle?: string;
@@ -53,6 +59,10 @@ export type UpcomingBootcamp = {
   pedagogy?: string;
   /** Modules du programme, dans l'ordre. */
   modules?: string[];
+  /** Prérequis (affichés dans le programme). */
+  prerequisites?: string;
+  /** Débouchés professionnels, quand pertinents. */
+  outcomes?: string;
   /** Variante visuelle (premium = doré, luxe = Silver Masters). */
   variant?: "premium" | "luxe";
   /** Format de bootcamp (id de BootcampFormat) quand l'univers classe ses sessions par format. */
@@ -483,26 +493,19 @@ export const UPCOMING_BY_UNIVERSE: Record<string, UpcomingBootcamp[]> = {
   ],
 };
 
-/**
- * 🚧 PROVISOIRE — les formats 30 h, 90 h et 180 h reprennent pour l'instant une copie
- * des quatre bootcamps 15 h, en attendant les vraies formations (à remplacer ici).
- * Les copies n'apparaissent pas dans l'agenda annuel (pas d'agendaMonth).
- */
-{
-  const base = UPCOMING_BY_UNIVERSE.ultraboost;
-  for (const format of ["30h-1mois", "90h-3mois", "180h-6mois"]) {
-    UPCOMING_BY_UNIVERSE.ultraboost = [
-      ...UPCOMING_BY_UNIVERSE.ultraboost,
-      ...base.map((b) => ({
-        ...b,
-        id: `${b.id}--${format}`,
-        slug: `${b.slug}-${format}`,
-        previousSlugs: undefined,
-        format,
-        agendaMonth: undefined,
-      })),
-    ];
-  }
+/** Nouveaux Bootcamps 2027 (statut « prochainement » tant que dates et tarifs ne sont pas validés). */
+for (const [u, list] of Object.entries(BOOTCAMPS_2027)) {
+  UPCOMING_BY_UNIVERSE[u] = [...(UPCOMING_BY_UNIVERSE[u] ?? []), ...list];
+}
+
+/** Statut normalisé d'une formation (« publiee » ou absent = inscriptions ouvertes). */
+export function bootcampStatus(b: UpcomingBootcamp): ContentStatus {
+  return !b.status || b.status === "publiee" ? "inscriptions_ouvertes" : b.status;
+}
+
+/** Les inscriptions à cette formation sont-elles ouvertes ? */
+export function isBootcampOpen(b: UpcomingBootcamp): boolean {
+  return isRegistrationOpen(bootcampStatus(b));
 }
 
 /** Libellé court de la catégorie d'une session (ex. « 2 à 15 h »). */
@@ -591,9 +594,18 @@ for (const u of UNIVERSES_WITH_PAGES) {
   }
 }
 
-/** Retrouve une session par son id dans un univers (undefined si absente). */
+/**
+ * Retrouve une session OUVERTE aux inscriptions par son id (undefined si absente
+ * ou fermée : prochainement, complet, terminé, annulé). Utilisé par le formulaire
+ * et par l'action serveur : une formation fermée ne peut jamais être soumise.
+ */
 export function getUpcomingById(universeId: string, id: string): UpcomingBootcamp | undefined {
-  return getUpcoming(universeId).find((b) => b.id === id);
+  return getUpcoming(universeId).find((b) => b.id === id && isBootcampOpen(b));
+}
+
+/** Formations ouvertes aux inscriptions d'un univers (liste du formulaire). */
+export function getOpenUpcoming(universeId: string): UpcomingBootcamp[] {
+  return getUpcoming(universeId).filter(isBootcampOpen);
 }
 
 /** Titre de partage normalisé (page, aperçu, message) : « Bootcamp : <intitulé> ». */

@@ -1,11 +1,34 @@
 import Link from "next/link";
 import { getAgenda } from "@/data/agenda";
 import { getUpcoming } from "@/data/upcoming-bootcamps";
+import { AGENDA_RHYTHM, getEvents, hasEvents2027 } from "@/data/events-2027";
+import { EventCard, EventsLegend } from "./EventCard";
 
 /** Agenda annuel d'un univers : temps forts mensuels (rien si aucun agenda). */
 export function AnnualAgenda({ universeId }: { universeId: string }) {
   const agenda = getAgenda(universeId);
   if (!agenda) return null;
+
+  // Univers Bootcamps : programme événementiel 2027 (fond blanc, images, statuts).
+  if (hasEvents2027(universeId)) {
+    const events = getEvents(universeId, "agenda");
+    return (
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-ipmd-red">{agenda.eyebrow} 2027</p>
+        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ipmd-black sm:text-3xl">{agenda.title}</h2>
+        <p className="mt-3 max-w-3xl text-black/60">{agenda.intro}</p>
+        {AGENDA_RHYTHM[universeId] && (
+          <p className="mt-2 text-sm font-semibold text-neutral-800">Rythme indicatif : {AGENDA_RHYTHM[universeId]}</p>
+        )}
+        <EventsLegend />
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {events.map((e) => (
+            <EventCard key={e.id} e={e} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const participationHref = "/contact";
   // Bootcamps à dates fixes : affichés automatiquement dans leur mois (titre, dates, créneaux).

@@ -9,10 +9,11 @@ import {
   getCertificate,
   getUpcomingBySlug,
   getUpcomingGroups,
+  isBootcampOpen,
   shareTitle,
 } from "@/data/upcoming-bootcamps";
 import { THEMES } from "@/components/ultraboost/bootcamp-theme";
-import { BootcampKeyInfo, BootcampProgramme, inscriptionHref } from "@/components/ultraboost/BootcampDetails";
+import { BootcampKeyInfo, BootcampProgramme, closedStatusLabel, inscriptionHref } from "@/components/ultraboost/BootcampDetails";
 import { ShareButton } from "@/components/ultraboost/ShareButton";
 import { LineIcon } from "@/components/ultraboost/LineIcon";
 import { getUniverseBrand } from "@/components/ultraboost/universe-brand";
@@ -195,7 +196,7 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
               <BootcampKeyInfo b={b} universeId={U} t={t} />
             </div>
 
-            <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-sm ring-1 ring-neutral-200/80">
+            {b.slots.length > 0 && <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-sm ring-1 ring-neutral-200/80">
               <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 <LineIcon name="clock" className="mr-1 inline-block h-3.5 w-3.5 align-[-2px] text-ipmd-red" />
                 {b.slotsLabel ?? "Sessions disponibles (au choix)"}
@@ -206,15 +207,21 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
                 ))}
               </ul>
               {b.slotsNote && <p className="mt-1 text-xs text-neutral-500">{b.slotsNote}</p>}
-            </div>
+            </div>}
 
             <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              {isBootcampOpen(b) ? (
               <Link
                 href={inscriptionHref(U, b)}
                 className="rounded-full border border-ipmd-red bg-ipmd-red px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition-colors hover:bg-ipmd-red-dark"
               >
                 Demande d&apos;inscription
               </Link>
+              ) : (
+                <span aria-disabled="true" className="rounded-full rounded-full border border-neutral-300 bg-neutral-100 px-5 py-3 text-center text-sm font-bold text-neutral-600">
+                  {closedStatusLabel(b)}
+                </span>
+              )}
               <a
                 href="#programme"
                 className="rounded-full border border-ipmd-red bg-white px-5 py-3 text-center text-sm font-semibold text-ipmd-red transition-colors hover:bg-ipmd-red/5"
@@ -237,12 +244,18 @@ export async function FormationPage({ U, params }: Params & { U: string }) {
           <BootcampProgramme b={b} universeId={U} t={t} hideSlots />
 
           <div className="mt-6 flex flex-col gap-2 border-t border-neutral-200 pt-5 sm:flex-row">
+            {isBootcampOpen(b) ? (
             <Link
               href={inscriptionHref(U, b)}
               className="flex-1 rounded-full border border-ipmd-red bg-ipmd-red px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition-colors hover:bg-ipmd-red-dark"
             >
               Demande d&apos;inscription
             </Link>
+            ) : (
+              <span aria-disabled="true" className="flex-1 rounded-full border border-neutral-300 bg-neutral-100 px-5 py-3 text-center text-sm font-bold text-neutral-600">
+                {closedStatusLabel(b)}
+              </span>
+            )}
             <ShareButton path={path} title={shareText} text={shareText} variant="solid" />
           </div>
         </section>

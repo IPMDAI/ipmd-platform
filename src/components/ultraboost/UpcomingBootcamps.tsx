@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { bootcampPath, getCertificate, getUpcoming, getUpcomingGroups, hasFormationPages, shareTitle, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
+import { bootcampPath, bootcampStatus, getCertificate, isBootcampOpen, getUpcoming, getUpcomingGroups, hasFormationPages, shareTitle, type UpcomingBootcamp } from "@/data/upcoming-bootcamps";
 import { THEMES } from "./bootcamp-theme";
-import { BootcampKeyInfo, BootcampProgramme, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
+import { BootcampKeyInfo, BootcampProgramme, closedStatusLabel, inscriptionHref as inscriptionHrefFor } from "./BootcampDetails";
+import { STATUS_BADGE, STATUS_LABEL } from "@/data/content-status";
 import { ShareButton } from "./ShareButton";
 import { LineIcon, type IconName } from "./LineIcon";
 
@@ -209,6 +210,11 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               )}
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
+              {!isBootcampOpen(b) && (
+                <span className={`mb-1 w-fit rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_BADGE[bootcampStatus(b)]}`}>
+                  {STATUS_LABEL[bootcampStatus(b)]}
+                </span>
+              )}
               <h3 className="text-[14px] font-extrabold leading-snug text-ipmd-red sm:text-[16.5px] lg:[@media(max-height:800px)]:text-[15px]">
                 <Link href={bootcampPath(universeId, b)} className="hover:underline">
                   {b.title}
@@ -248,7 +254,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                 </li>
                 <li className={row}>{ico("users")}<span>{b.places}</span></li>
               </ul>
-              <div className={`mt-0.5 @[540px]:mt-0 ${row}`}>
+              {b.slots.length > 0 && <div className={`mt-0.5 @[540px]:mt-0 ${row}`}>
                 {ico("clock")}
                 <span>
                   <span className={muted}>{b.slotsLabel ?? "Sessions disponibles (au choix)"} :</span>
@@ -258,7 +264,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     </span>
                   ))}
                 </span>
-              </div>
+              </div>}
             </div>
 
             <div className="mt-2 flex flex-col items-start gap-0 rounded-lg bg-neutral-50 px-2 py-1 ring-1 ring-neutral-200/80 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3">
@@ -276,12 +282,20 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               >
                 Consulter le programme
               </button>
-              <Link
+              {isBootcampOpen(b) ? <Link
                 href={inscriptionHref(b)}
                 className="flex-1 whitespace-nowrap rounded-full border border-ipmd-red bg-ipmd-red px-1 py-1.5 text-center text-[11.5px] font-bold sm:px-3 sm:text-[13px] lg:min-w-[9rem] lg:[@media(max-height:800px)]:py-1 text-white shadow-sm transition-colors hover:bg-ipmd-red-dark"
               >
                 Demande d&apos;inscription<span className="max-sm:hidden lg:@max-[480px]:hidden"> →</span>
-              </Link>
+              </Link> : (
+                <span
+                  aria-disabled="true"
+                  title={closedStatusLabel(b)}
+                  className="flex-1 cursor-default whitespace-nowrap rounded-full border border-neutral-300 bg-neutral-100 px-1 py-1.5 text-center text-[11.5px] font-bold text-neutral-600 sm:px-3 sm:text-[13px] lg:min-w-[9rem] lg:[@media(max-height:800px)]:py-1"
+                >
+                  {STATUS_LABEL[bootcampStatus(b)]}
+                </span>
+              )}
               {/* Partager : en fin de ligne (icône seule sur les cartes étroites d'ordinateur) */}
               <ShareButton
                 path={bootcampPath(universeId, b)}
@@ -370,7 +384,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                       <h3 className="mb-3 text-sm font-bold text-neutral-600">
                         <span className="text-ipmd-red">{format.label}</span> · {format.certificate}
                       </h3>
-                      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide">{items.map(renderCompactCard)}</div>
+                      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 max-lg:[&>*:only-child]:col-span-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide">{items.map(renderCompactCard)}</div>
                     </section>
                   ))}
                 </div>
@@ -392,7 +406,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
                     </span>
                   </div>
                   {formatItems.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">{formatItems.map(renderCompactCard)}</div>
+                    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 max-lg:[&>*:only-child]:col-span-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">{formatItems.map(renderCompactCard)}</div>
                   ) : (
                     <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
                       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ipmd-red/10 text-ipmd-red ring-1 ring-ipmd-red/20">
@@ -413,7 +427,7 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
       ) : (
         isLight ? (
           // Univers sans formats : même carte que UltraBoost, deux par rangée sur grand écran.
-          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">
+          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 max-lg:[&>*:only-child]:col-span-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 bootcamp-grid-wide lg:[@media(max-height:800px)]:gap-3">
             {list.map(renderCompactCard)}
           </div>
         ) : (
@@ -477,12 +491,18 @@ export function UpcomingBootcampsGrid({ universeId }: { universeId: string }) {
               )}
 
               <div className="mt-5 flex flex-wrap gap-2">
-                <Link
-                  href={inscriptionHref(selected)}
-                  className={`flex-1 whitespace-nowrap rounded-full px-6 py-3 text-center text-sm font-bold transition-colors ${t.btnPrimary}`}
-                >
-                  Demande d&apos;inscription
-                </Link>
+                {isBootcampOpen(selected) ? (
+                  <Link
+                    href={inscriptionHref(selected)}
+                    className={`flex-1 whitespace-nowrap rounded-full px-6 py-3 text-center text-sm font-bold transition-colors ${t.btnPrimary}`}
+                  >
+                    Demande d&apos;inscription
+                  </Link>
+                ) : (
+                  <span aria-disabled="true" className="flex-1 rounded-full border border-neutral-300 bg-neutral-100 px-6 py-3 text-center text-sm font-bold text-neutral-600">
+                    {closedStatusLabel(selected)}
+                  </span>
+                )}
                 {isLight && (
                   <ShareButton
                     path={bootcampPath(universeId, selected)}

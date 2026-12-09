@@ -12,7 +12,7 @@ import {
   UNIVERSES_WITH_PAGES,
   bootcampFormatShort,
   getCertificate,
-  getUpcoming,
+  getOpenUpcoming,
   getUpcomingById,
   hasFormationPages,
   type UpcomingBootcamp,
@@ -92,7 +92,7 @@ export default async function BootcampInscriptionPage({
     );
   }
 
-  const options = getUpcoming(universeId).map((x) => toOption(universeId, x));
+  const options = getOpenUpcoming(universeId).map((x) => toOption(universeId, x));
   const locked = b ? getUpcomingById(universeId, b) : undefined;
   const unavailable = Boolean(b) && !locked;
 
@@ -119,7 +119,7 @@ export default async function BootcampInscriptionPage({
         <div className="mx-auto max-w-2xl">
           {unavailable && (
             <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
-              La formation demandée n&apos;est plus ouverte aux inscriptions. Choisissez une formation disponible ci-dessous.
+              Les inscriptions à cette formation ne sont pas ouvertes pour le moment. Vous pouvez choisir une formation disponible ci-dessous.
             </p>
           )}
           <BootcampInscriptionForm

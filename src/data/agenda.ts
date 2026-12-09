@@ -49,9 +49,9 @@ const TIME_ENT = "Sur invitation · en ligne ou présentiel";
 export const AGENDA_BY_UNIVERSE: Record<string, Agenda> = {
   ultrajobs: {
     eyebrow: "Agenda annuel",
-    title: "UltraJobs — gratuit & payant",
+    title: "UltraJobs — les rendez-vous des 18-30 ans",
     intro:
-      "Chaque mois, deux temps forts entre le 10 et le 20, avec une récurrence hebdomadaire sur les mercredis. Horaires indicatifs : 18h – 20h (sous réserve de confirmation).",
+      "Apéros Digital & E-Business, ateliers, hackathons et forums : des événements gratuits ou payants, sans certification, pour se former, rencontrer et passer à l'action. Les dates exactes sont annoncées au fil de l'année.",
     months: [
       { month: "Janvier", badge: BADGE, frequency: FREQ, time: TIME, events: ["Journée portes ouvertes — activités UltraJobs & partenaires", "Apéro Sip & Meet — transformation digitale & stratégie IA"] },
       { month: "Février", badge: BADGE, frequency: FREQ, time: TIME, events: ["Rencontres d'échange — business digital & IA", "Networking — entrepreneuriat"] },
@@ -72,7 +72,7 @@ export const AGENDA_BY_UNIVERSE: Record<string, Agenda> = {
     eyebrow: "Agenda annuel",
     title: "UltraBoost — temps forts professionnels",
     intro:
-      "Chaque mois, des rendez-vous pour les professionnels : masterclass, networking et veille. Horaires indicatifs : 18h – 20h (sous réserve de confirmation).",
+      "Masterclass, afterworks HubPro et conférences pour les professionnels, cadres et managers. Événements sans certification ; les dates exactes sont annoncées au fil de l'année.",
     months: [
       { month: "Janvier", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — IA & productivité au travail", "Networking pro — leaders & experts"] },
       { month: "Février", badge: BADGE, frequency: FREQ, time: TIME, events: ["Masterclass — data & prise de décision", "Rencontres d'échange — métiers du digital"] },
@@ -93,7 +93,7 @@ export const AGENDA_BY_UNIVERSE: Record<string, Agenda> = {
     eyebrow: "Agenda annuel",
     title: "SeniorsHub — rendez-vous & ateliers",
     intro:
-      "Chaque mois, des ateliers et des rencontres conviviales pour apprendre à votre rythme. Horaires indicatifs : 14h – 16h (sous réserve de confirmation).",
+      "Cafés numériques, ateliers, conférences et rencontres intergénérationnelles, en journée et à votre rythme. Événements sans certification ; les dates exactes sont annoncées au fil de l'année.",
     months: [
       { month: "Janvier", badge: BADGE, frequency: FREQ_SH, time: TIME_SH, events: ["Atelier découverte — smartphone & internet", "Rencontre conviviale — café numérique"] },
       { month: "Février", badge: BADGE, frequency: FREQ_SH, time: TIME_SH, events: ["Atelier — messagerie & WhatsApp", "Rencontre — partage d'expérience"] },
@@ -114,7 +114,7 @@ export const AGENDA_BY_UNIVERSE: Record<string, Agenda> = {
     eyebrow: "Agenda annuel",
     title: "UltraExecutive — agenda des dirigeants",
     intro:
-      "Chaque mois, des rendez-vous d'exception pour dirigeants : cercles, keynotes et veille stratégique. Horaires indicatifs : 18h – 21h (sous réserve de confirmation).",
+      "Cercles de dirigeants, dîners-débats, keynotes et immersion : des rendez-vous d'exception, souvent sur invitation. Événements sans certification ; les dates exactes sont annoncées au fil de l'année.",
     months: [
       { month: "Janvier", badge: BADGE, frequency: FREQ_EX, time: TIME_EX, events: ["Cercle de dirigeants — vision & stratégie IA", "Keynote — prospective annuelle"] },
       { month: "Février", badge: BADGE, frequency: FREQ_EX, time: TIME_EX, events: ["Cercle de dirigeants — gouvernance des données", "Dîner C-level — networking"] },

@@ -27,7 +27,7 @@ export const HUBSKILLS_BY_UNIVERSE: Record<string, HubSkills> = {
     icon: "💡",
     title: "Le hub qui booste vos compétences & votre réseau",
     intro:
-      "Au-delà des bootcamps, HubSkills réunit tout ce qui fait grandir : rencontres, recherche, pitch, soft skills, incubation et accompagnement entrepreneurial.",
+      "La communauté des 18-30 ans d'UltraJobs. Au-delà des bootcamps, HubSkills réunit tout ce qui fait grandir : Apéros Digital & E-Business, rencontres, recherche, pitch, soft skills, incubation et accompagnement entrepreneurial.",
     items: [
       { icon: "🤝", title: "Rencontres & networking", description: "Des rendez-vous réguliers pour rencontrer pros, recruteurs et pairs, et développer votre réseau." },
       { icon: "🔬", title: "Recherche & veille", description: "Veille techno, tendances IA et exploration de nouveaux outils pour rester à la pointe." },
@@ -45,7 +45,7 @@ export const HUBSKILLS_BY_UNIVERSE: Record<string, HubSkills> = {
     icon: "💼",
     title: "Le hub des professionnels qui montent en puissance",
     intro:
-      "Au-delà des bootcamps, HubPro réunit l'essentiel pour accélérer votre carrière : networking, veille, masterclass, certifications et accompagnement.",
+      "La communauté des professionnels, cadres et managers d'UltraBoost. Au-delà des bootcamps, HubPro réunit l'essentiel pour accélérer votre carrière : networking, veille, masterclass, certifications et accompagnement.",
     items: [
       { icon: "🤝", title: "Rencontres & networking pro", description: "Des rendez-vous réguliers avec des experts, recruteurs et pairs pour développer votre réseau professionnel." },
       { icon: "🔬", title: "Veille & innovation", description: "Tendances IA, nouveaux outils et bonnes pratiques pour rester compétitif dans votre métier." },
@@ -63,7 +63,7 @@ export const HUBSKILLS_BY_UNIVERSE: Record<string, HubSkills> = {
     icon: "📚",
     title: "Le hub du savoir, de la transmission et de la convivialité",
     intro:
-      "HubSavoir réunit les seniors et professionnels expérimentés autour du partage : ateliers, rencontres, compétences numériques et accompagnement, à votre rythme.",
+      "HubSavoir réunit les seniors, retraités et experts autour du partage : ateliers, rencontres, compétences numériques et accompagnement, à votre rythme.",
     items: [
       { icon: "🤝", title: "Rencontres & convivialité", description: "Des moments d'échange chaleureux pour apprendre et partager en toute sérénité." },
       { icon: "🧩", title: "Ateliers découverte", description: "Numérique, IA et outils du quotidien, expliqués simplement et pas à pas." },
