@@ -30,7 +30,7 @@ export function EventCard({ e, compact = false, hideAction = false }: { e: IpmdE
           </span>
         </div>
         <p className="mt-2 text-xs font-bold uppercase tracking-wide text-ipmd-red">{e.type}</p>
-        <h3 className="mt-0.5 font-extrabold leading-snug text-ipmd-black">{e.title}</h3>
+        <h3 className={`mt-1 font-extrabold leading-snug tracking-tight text-ipmd-black ${compact ? "text-base" : "text-[17px] sm:text-lg"}`}>{e.title}</h3>
         {e.description && <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{e.description}</p>}
 
         <ul className="mt-3 space-y-1 text-[13px] font-semibold text-neutral-800">
