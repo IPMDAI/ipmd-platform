@@ -13,10 +13,23 @@ import { certUniqueItems, certFormulaItems } from "@/components/wizard/project";
 
 export const revalidate = 300;
 
+const META_TITLE = "SeniorsHub — Bootcamps certifiants pour seniors & experts";
+const META_DESCRIPTION =
+  "Bootcamps certifiants SeniorsHub pour seniors, retraités et professionnels expérimentés : IA & e-business, valorisation de l'expertise, compétences numériques essentielles. Certificat de Compétence.";
+
 export const metadata: Metadata = {
-  title: "SeniorsHub — Bootcamps certifiants pour seniors & experts",
-  description:
-    "Bootcamps certifiants SeniorsHub pour seniors, retraités et professionnels expérimentés : IA & e-business, valorisation de l'expertise, compétences numériques essentielles. Certificat de Compétence.",
+  title: META_TITLE,
+  description: META_DESCRIPTION,
+  alternates: { canonical: "/seniorshub" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "IPMD",
+    url: "/seniorshub",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESCRIPTION },
 };
 
 export default async function SeniorsHubPage() {

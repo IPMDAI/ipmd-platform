@@ -11,10 +11,23 @@ import { certFormulaItems } from "@/components/wizard/project";
 
 export const revalidate = 300;
 
+const META_TITLE = "UltraBoost — Executive Bootcamps";
+const META_DESCRIPTION =
+  "Bootcamps certifiants UltraBoost pour cadres, dirigeants, managers et professionnels : management & IA, finance, data, RH, marketing, cybersécurité, no-code… Formats présentiel, distance, hybride et sur-mesure.";
+
 export const metadata: Metadata = {
-  title: "UltraBoost — Executive Bootcamps",
-  description:
-    "Bootcamps certifiants UltraBoost pour cadres, dirigeants, managers et professionnels : management & IA, finance, data, RH, marketing, cybersécurité, no-code… Formats présentiel, distance, hybride et sur-mesure.",
+  title: META_TITLE,
+  description: META_DESCRIPTION,
+  alternates: { canonical: "/ultraboost" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "IPMD",
+    url: "/ultraboost",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESCRIPTION },
 };
 
 export default async function UltraBoostPage() {

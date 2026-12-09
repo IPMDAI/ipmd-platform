@@ -11,10 +11,23 @@ import { certFormulaItems } from "@/components/wizard/project";
 
 export const revalidate = 300;
 
+const META_TITLE = "UltraExecutive — Bootcamps dirigeants";
+const META_DESCRIPTION =
+  "Bootcamps premium UltraExecutive pour dirigeants et décideurs : transformation digitale, stratégie IA, gouvernance, leadership, finance stratégique, cyber-résilience. Certificat d'Élite.";
+
 export const metadata: Metadata = {
-  title: "UltraExecutive — Bootcamps dirigeants",
-  description:
-    "Bootcamps premium UltraExecutive pour dirigeants et décideurs : transformation digitale, stratégie IA, gouvernance, leadership, finance stratégique, cyber-résilience. Certificat d'Élite.",
+  title: META_TITLE,
+  description: META_DESCRIPTION,
+  alternates: { canonical: "/ultraexecutive" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "IPMD",
+    url: "/ultraexecutive",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESCRIPTION },
 };
 
 export default async function UltraExecutivePage() {

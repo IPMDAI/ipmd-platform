@@ -13,10 +13,23 @@ import { certUniqueItems, certFormulaItems } from "@/components/wizard/project";
 
 export const revalidate = 300;
 
+const META_TITLE = "UltraJobs — Bootcamps métiers à l'ère de l'IA";
+const META_DESCRIPTION =
+  "Des bootcamps certifiants et 100% pratiques pour les jeunes de 18 à 30 ans, organisés par métier : marketing, design, dev, IA, data, e-commerce, support et transformation digitale.";
+
 export const metadata: Metadata = {
-  title: "UltraJobs — Bootcamps métiers à l'ère de l'IA",
-  description:
-    "Des bootcamps certifiants et 100% pratiques pour les jeunes de 18 à 30 ans, organisés par métier : marketing, design, dev, IA, data, e-commerce, support et transformation digitale.",
+  title: META_TITLE,
+  description: META_DESCRIPTION,
+  alternates: { canonical: "/ultrajobs" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "IPMD",
+    url: "/ultrajobs",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: META_TITLE, description: META_DESCRIPTION },
 };
 
 export default async function UltraJobsPage() {

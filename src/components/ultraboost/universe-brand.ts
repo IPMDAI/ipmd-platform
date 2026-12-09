@@ -10,6 +10,8 @@ export interface UniverseBrand {
   nameColor: string;
   /** Sous-titre court, affiché avant « · IPMD ». */
   tagline: string;
+  /** Image (sans texte coupé) de l'aperçu de partage de la page univers. */
+  ogImage: string;
 }
 
 const BRANDS: Record<string, UniverseBrand> = {
@@ -17,21 +19,25 @@ const BRANDS: Record<string, UniverseBrand> = {
     logo: "/images/ultraboost/logo-ultraboost.svg",
     nameColor: "#000066",
     tagline: "Executive Bootcamps",
+    ogImage: "/carousel-ia/2.png",
   },
   ultrajobs: {
     logo: "/images/ultrajobs/logo-ultrajobs.png",
     nameColor: "#111111",
     tagline: "Bootcamps métiers",
+    ogImage: "/IPMD_Campus%20Marketing.png",
   },
   ultraexecutive: {
     logo: "/images/ultraexecutive/logo-ultraexecutive.png",
     nameColor: "#111111",
     tagline: "Bootcamps dirigeants",
+    ogImage: "/UltraExecutive.png",
   },
   seniorshub: {
     logo: "/images/seniorshub/logo-seniorshub.png",
     nameColor: "#023366",
     tagline: "Bootcamps seniors & experts",
+    ogImage: "/galerie-seniorshub/SeniorsHub.jpg",
   },
 };
 
