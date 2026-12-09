@@ -35,7 +35,7 @@ export default async function SeniorsHubPage() {
           "Pour les seniors, retraités et professionnels expérimentés qui souhaitent apprendre le digital, l'IA et l'e-business, afin de valoriser et transmettre leur expertise."
         }
       >
-        <Button href="/admission?u=seniorshub">Demander une admission</Button>
+        <Button href="/inscription-bootcamp?u=seniorshub">Demander une admission</Button>
       </UltraBoostHero>
 
       <ExperienceWorkspace universeId="seniorshub" />
@@ -68,7 +68,7 @@ export default async function SeniorsHubPage() {
       <CtaBanner
         title="Prêt à valoriser votre expérience ?"
         description="Choisissez votre programme et déposez votre demande d'admission — notre équipe vous accompagne pas à pas."
-        primary={{ label: "Demander une admission", href: "/admission?u=seniorshub" }}
+        primary={{ label: "Demander une admission", href: "/inscription-bootcamp?u=seniorshub" }}
       />
     </>
   );

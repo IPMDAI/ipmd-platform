@@ -30,7 +30,7 @@ export default async function UltraBoostPage() {
           "Bootcamps intensifs et certifiants pour accélérer la montée en compétence des professionnels."
         }
       >
-        <Button href="/admission?u=ultraboost">Demander une admission</Button>
+        <Button href="/inscription-bootcamp?u=ultraboost">Demander une admission</Button>
       </UltraBoostHero>
 
       <ExperienceWorkspace universeId="ultraboost" />
@@ -48,7 +48,7 @@ export default async function UltraBoostPage() {
         plain
         title="Prêt à booster votre carrière ?"
         description="Choisissez votre bootcamp et déposez votre demande d'admission — notre équipe vous recontacte rapidement."
-        primary={{ label: "Demander une admission", href: "/admission?u=ultraboost" }}
+        primary={{ label: "Demander une admission", href: "/inscription-bootcamp?u=ultraboost" }}
       />
     </>
   );

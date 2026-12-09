@@ -32,7 +32,7 @@ export default async function UltraExecutivePage() {
           "Bootcamps premium pour accompagner les dirigeants dans la transformation digitale, l'IA et la gouvernance."
         }
       >
-        <Button href="/admission?u=ultraexecutive">Demander une admission</Button>
+        <Button href="/inscription-bootcamp?u=ultraexecutive">Demander une admission</Button>
       </UltraBoostHero>
 
       <ExperienceWorkspace universeId="ultraexecutive" />
@@ -45,7 +45,7 @@ export default async function UltraExecutivePage() {
       <CtaBanner
         title="Prêt à piloter la transformation ?"
         description="Choisissez votre programme et déposez votre demande d'admission — notre équipe vous recontacte rapidement."
-        primary={{ label: "Demander une admission", href: "/admission?u=ultraexecutive" }}
+        primary={{ label: "Demander une admission", href: "/inscription-bootcamp?u=ultraexecutive" }}
       />
     </>
   );

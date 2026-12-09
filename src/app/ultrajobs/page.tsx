@@ -35,7 +35,7 @@ export default async function UltraJobsPage() {
           "Des bootcamps certifiants, courts et 100% pratiques pour devenir employable et opérationnel dans les métiers du digital et de l'IA."
         }
       >
-        <Button href="/admission?u=ultrajobs">Demander une admission</Button>
+        <Button href="/inscription-bootcamp?u=ultrajobs">Demander une admission</Button>
       </UltraBoostHero>
 
       <ExperienceWorkspace universeId="ultrajobs" />
@@ -60,7 +60,7 @@ export default async function UltraJobsPage() {
       <CtaBanner
         title="Prêt à décrocher votre métier digital ?"
         description="Choisissez votre bootcamp et déposez votre demande d'admission — formation courte, certifiante et orientée employabilité."
-        primary={{ label: "Demander une admission", href: "/admission?u=ultrajobs" }}
+        primary={{ label: "Demander une admission", href: "/inscription-bootcamp?u=ultrajobs" }}
       />
     </>
   );
