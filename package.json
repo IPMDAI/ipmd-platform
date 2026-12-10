@@ -12,26 +12,26 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.105.0",
-    "@react-pdf/renderer": "^4.5.1",
+    "@anthropic-ai/sdk": "^0.137.0",
+    "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "next": "^16.5.1",
     "qrcode": "^1.5.4",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "sharp": "^0.35.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.1.4",
-    "@types/node": "22.14.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "19.1.2",
-    "@types/react-dom": "19.1.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "^16.5.1",
-    "tailwindcss": "4.1.4",
-    "typescript": "5.8.3"
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
   }
 }
