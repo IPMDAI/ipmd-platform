@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
+import { DAY, HOUR, consumeQuota, quotaExceeded } from "@/lib/api-quota";
 import { CURRENT_ACADEMIC_YEAR } from "@/lib/referentiel";
 import {
   findConflicts,
@@ -33,6 +34,15 @@ export async function POST() {
       { error: "Action réservée aux services (administration / pédagogie)." },
       { status: 403 }
     );
+  }
+
+  // Limites de débit par compte (synthèse du jour : quelques appels suffisent).
+  const quota = await consumeQuota([
+    { key: `daily-summary:user:${user.id}`, windowSeconds: HOUR, limit: 10 },
+    { key: `daily-summary:user:${user.id}`, windowSeconds: DAY, limit: 30 },
+  ]);
+  if (!quota.ok) {
+    return quotaExceeded(quota.retryAfter, "Limite de synthèses atteinte pour le moment. Réessayez plus tard.");
   }
 
   const today = new Date().toISOString().slice(0, 10);

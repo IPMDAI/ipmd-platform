@@ -1,0 +1,31 @@
+# Audit de sécurité hebdomadaire (lundi 06:30, heure d'Abidjan). En cas d'alerte,
+# le travail échoue et GitHub prévient par e-mail. Ne modifie rien, ne déploie rien.
+name: Audit hebdomadaire
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Rapport
+        run: |
+          {
+            echo "## Audit de sécurité du $(date -u +%Y-%m-%d)"
+            echo '### Vulnérabilités (toutes dépendances)'
+            echo '```'; npm audit || true; echo '```'
+            echo '### Dépendances en retard'
+            echo '```'; npm outdated || true; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Échec si vulnérabilité modérée ou plus
+        run: npm audit --audit-level=moderate

@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { DAY, HOUR, capTotalChars, consumeQuota, quotaExceeded } from "@/lib/api-quota";
 import { TUTOR_MODEL, buildTutorSystem } from "@/lib/tutor";
 
 export const runtime = "nodejs";
@@ -22,7 +23,8 @@ function sanitize(input: unknown): ChatMessage[] | null {
     }
   }
   // Garde les 20 derniers messages, doit finir par un message utilisateur.
-  const trimmed = out.slice(-20);
+  // Consommation bornée : 20 derniers messages, 24 000 caractères au total.
+  const trimmed = capTotalChars(out.slice(-20), 24000);
   if (trimmed.length === 0 || trimmed[trimmed.length - 1].role !== "user") {
     return null;
   }
@@ -40,6 +42,16 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) {
     return Response.json({ error: "Veuillez vous connecter." }, { status: 401 });
+  }
+
+  // 1 bis. Limites de débit par compte + budget global journalier.
+  const quota = await consumeQuota([
+    { key: `tutor:user:${user.id}`, windowSeconds: HOUR, limit: 30 },
+    { key: `tutor:user:${user.id}`, windowSeconds: DAY, limit: 100 },
+    { key: "tutor:global", windowSeconds: DAY, limit: 1500 },
+  ]);
+  if (!quota.ok) {
+    return quotaExceeded(quota.retryAfter, "Tu as atteint la limite d'utilisation du Tuteur IA pour le moment. Réessaie un peu plus tard !");
   }
 
   // 2. Clé API Claude.

@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DAY, HOUR, MINUTE, capTotalChars, consumeQuota, quotaExceeded, visitorFingerprint } from "@/lib/api-quota";
 import { ADMISSIONS_CHAT_MODEL, buildAdmissionsSystem, type ChatFees } from "@/lib/admissions-chat";
 
 export const runtime = "nodejs";
@@ -33,7 +34,8 @@ function sanitize(input: unknown): ChatMessage[] | null {
       out.push({ role: m.role, content: m.content.slice(0, 2000) });
     }
   }
-  const trimmed = out.slice(-16);
+  // Consommation bornée : 12 derniers messages, 12 000 caractères au total.
+  const trimmed = capTotalChars(out.slice(-12), 12000);
   if (trimmed.length === 0 || trimmed[trimmed.length - 1].role !== "user") return null;
   return trimmed;
 }
@@ -59,6 +61,21 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Message manquant." }, { status: 400 });
   }
   const identified = (body as { identified?: unknown })?.identified === true;
+
+  // Limites de débit (par visiteur, empreinte d'IP) + budget global journalier.
+  const who = visitorFingerprint(req.headers);
+  const quota = await consumeQuota([
+    { key: `admissions-chat:ip:${who}`, windowSeconds: 10 * MINUTE, limit: 20 },
+    { key: `admissions-chat:ip:${who}`, windowSeconds: DAY, limit: 80 },
+    { key: "admissions-chat:global", windowSeconds: HOUR, limit: 400 },
+    { key: "admissions-chat:global", windowSeconds: DAY, limit: 2000 },
+  ]);
+  if (!quota.ok) {
+    return quotaExceeded(
+      quota.retryAfter,
+      "Vous avez envoyé beaucoup de messages en peu de temps. Réessayez un peu plus tard, ou écrivez-nous sur WhatsApp : +225 05 75 75 88 88."
+    );
+  }
 
   const fees = await loadFees();
   const client = new Anthropic({ apiKey });

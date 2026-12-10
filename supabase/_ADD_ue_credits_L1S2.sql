@@ -1,3 +1,4 @@
+-- ⚠️ SÉCURITÉ : certains droits/règles de ce fichier ont été remplacés le 2026-12-10 par _SECU_2026-12-10_acces_anonymes.sql. Ne pas rejouer ce fichier tel quel.
 -- ─────────────────────────────────────────────────────────────────────────
 -- LMD : Unités d'Enseignement + crédits + maquette L1-S2 2026-2027.
 -- Additif. Travail perso NON stocké (calculé). Facteur h/crédit versionné.

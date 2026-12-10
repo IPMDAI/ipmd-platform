@@ -50,6 +50,14 @@ export default async function ParametresPage() {
             Gère ton profil et ton mot de passe.
           </p>
 
+          <Link
+            href="/espace/securite"
+            className="mt-6 flex items-center justify-between rounded-2xl bg-white p-4 text-sm font-semibold text-ipmd-black ring-1 ring-black/5 transition-colors hover:ring-ipmd-red/40"
+          >
+            <span>🔐 Sécurité du compte — double authentification</span>
+            <span className="text-ipmd-red">→</span>
+          </Link>
+
           <div className="mt-8">
             <ProfileSettings
               userId={userId}

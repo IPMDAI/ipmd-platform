@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/espace/Sidebar";
 import { CommandPalette } from "@/components/espace/CommandPalette";
@@ -63,6 +64,13 @@ export default async function EspaceLayout({
     if (n > 0) badges["/espace/messagerie"] = { count: n, alert: true };
   }
 
+  // Comptes de l'administration sans double authentification : rappel discret.
+  let mfaReminder = false;
+  if (role === "super_admin" || role === "admin") {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    mfaReminder = aal?.nextLevel === "aal1";
+  }
+
   const flatItems = groups.flatMap((g) =>
     g.items.map((it) => ({ ...it, group: g.title }))
   );
@@ -78,7 +86,15 @@ export default async function EspaceLayout({
           avatarUrl={profile?.avatar_url ?? null}
         />
       </div>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1">
+        {mfaReminder && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-sm text-ipmd-black print:hidden">
+            🔐 Protégez ce compte d&apos;administration : activez la double authentification.{" "}
+            <Link href="/espace/securite" className="font-bold text-ipmd-red underline">Activer maintenant</Link>
+          </div>
+        )}
+        {children}
+      </main>
       <CommandPalette items={flatItems} />
       {LEARNER_ROLES.has(role) && (
         <div className="contents print:hidden">

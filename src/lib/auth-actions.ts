@@ -78,6 +78,12 @@ export async function signIn(
     return { ok: false, message: "Email ou mot de passe incorrect." };
   }
 
+  // Double authentification activée → saisie du code avant l'espace.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect("/connexion/verification");
+  }
+
   redirect("/espace");
 }
 

@@ -1,0 +1,40 @@
+# Tests automatiques de non-régression : à chaque demande de fusion (PR) et à chaque
+# envoi sur main. Ne déploie RIEN (le déploiement reste celui de Vercel sur main).
+name: Non-régression
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: non-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Valeurs factices : aucun secret ni accès à la base de production dans la CI.
+      NEXT_PUBLIC_SUPABASE_URL: https://ci-factice.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-factice
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Installation exacte (package-lock)
+        run: npm ci
+      - name: Vulnérabilités du code livré (bloquant si élevée ou critique)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Vérification des types
+        run: npm run typecheck
+      - name: Tests unitaires
+        run: npm test --if-present
+      - name: Compilation de production
+        run: npm run build
+      - name: Démarrage + pages clés + en-têtes de sécurité
+        run: node scripts/ci-smoke.mjs

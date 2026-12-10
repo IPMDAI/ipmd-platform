@@ -30,7 +30,27 @@ export async function updateSession(request: NextRequest) {
   });
 
   // IMPORTANT : rafraîchit le token si nécessaire.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Double authentification : un compte qui a activé un code (application
+  // d'authentification) doit le saisir avant d'accéder à son espace.
+  const path = request.nextUrl.pathname;
+  if (user && (path.startsWith("/espace") || path.startsWith("/api/tutor") || path.startsWith("/api/daily-summary"))) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      if (path.startsWith("/api/")) {
+        return NextResponse.json({ error: "Code de double authentification requis." }, { status: 401 });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/connexion/verification";
+      url.search = "";
+      const redirect = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+      return redirect;
+    }
+  }
 
   return response;
 }

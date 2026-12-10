@@ -1,0 +1,30 @@
+# Mises à jour de dépendances proposées par Dependabot.
+# ⚠️ Dependabot ouvre des demandes de fusion (PR) : RIEN n'est fusionné ni déployé
+#    automatiquement. Chaque PR attend une validation humaine ; les branches
+#    dependabot/** ne déclenchent aucun déploiement Vercel (voir vercel.json).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Africa/Abidjan
+    open-pull-requests-limit: 5
+    labels: ["dependances"]
+    commit-message:
+      prefix: "deps"
+    groups:
+      # correctifs mineurs regroupés en une seule PR par semaine
+      correctifs-mineurs:
+        update-types: ["minor", "patch"]
+    ignore:
+      # montées de version majeures : décidées et testées manuellement
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    labels: ["dependances"]

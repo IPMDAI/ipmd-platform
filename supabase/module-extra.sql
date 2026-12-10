@@ -1,3 +1,4 @@
+-- ⚠️ SÉCURITÉ : certains droits/règles de ce fichier ont été remplacés le 2026-12-10 par _SECU_2026-12-10_acces_anonymes.sql. Ne pas rejouer ce fichier tel quel.
 -- ──────────────────────────────────────────────────────────────
 -- IPMD — Module : objectifs, compétences, modalités + fichiers
 -- À exécuter dans Supabase > SQL Editor APRÈS module-details.sql.

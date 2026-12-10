@@ -1,3 +1,4 @@
+-- ⚠️ SÉCURITÉ : certains droits/règles de ce fichier ont été remplacés le 2026-12-10 par _SECU_2026-12-10_acces_anonymes.sql. Ne pas rejouer ce fichier tel quel.
 -- ──────────────────────────────────────────────────────────────
 -- IPMD — Photos de profil (avatars). Bucket PUBLIC en lecture,
 -- chaque utilisateur gère son propre dossier (avatars/<user_id>/…).
